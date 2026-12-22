@@ -1,0 +1,45 @@
+-- Collect key details at sign-up (owner: company + Instagram; influencer: socials, age, gender, nationality, location)
+
+alter table public.blogger_profiles add column if not exists age integer check (age between 13 and 99);
+
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  m jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+  r text := coalesce(m->>'role', 'blogger');
+  nm text := nullif(trim(m->>'full_name'), '');
+  h text;
+  p text;
+  a integer;
+begin
+  if r not in ('blogger', 'business') then r := 'blogger'; end if;
+  insert into profiles (id, role, full_name, email, phone)
+  values (new.id, r::user_role, nm, new.email, nullif(trim(m->>'phone'), ''));
+
+  if r = 'business' then
+    if nullif(trim(m->>'company_name'), '') is not null then
+      insert into brands (owner_id, name, instagram, phone)
+      values (new.id, trim(m->>'company_name'),
+              nullif(ltrim(trim(m->>'instagram'), '@'), ''), nullif(trim(m->>'phone'), ''));
+    end if;
+  else
+    a := case when (m->>'age') ~ '^\d{1,2}$' and (m->>'age')::int between 13 and 99 then (m->>'age')::int end;
+    insert into blogger_profiles (user_id, display_name, age, gender, nationality, country, area)
+    values (new.id, coalesce(nm, split_part(new.email, '@', 1)), a,
+            case when m->>'gender' in ('female', 'male') then m->>'gender' end,
+            nullif(trim(m->>'nationality'), ''),
+            coalesce(nullif(trim(m->>'country'), ''), 'Kuwait'),
+            nullif(trim(m->>'area'), ''));
+    foreach p in array array['instagram', 'tiktok', 'snapchat'] loop
+      h := nullif(ltrim(trim(coalesce(m->>p, '')), '@'), '');
+      if h is not null then
+        insert into blogger_socials (user_id, platform, handle, url)
+        values (new.id, p, left(h, 100),
+                case p when 'instagram' then 'https://instagram.com/' || h
+                       when 'tiktok' then 'https://www.tiktok.com/@' || h
+                       else 'https://www.snapchat.com/add/' || h end);
+      end if;
+    end loop;
+  end if;
+  return new;
+end $$;

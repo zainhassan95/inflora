@@ -1,0 +1,13 @@
+import { getT } from "@/lib/i18n";
+import { LoginForm } from "./AuthForms";
+
+export default async function LoginPage() {
+  const { t } = await getT();
+  const keys = ["email", "password", "login", "noAccount", "signup"];
+  return (
+    <div className="mx-auto max-w-sm">
+      <h1 className="h1 mb-6 text-center">{t("login")}</h1>
+      <div className="card"><LoginForm t={Object.fromEntries(keys.map((k) => [k, t(k)]))} /></div>
+    </div>
+  );
+}

@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# Deploying from a machine without Netlify build access:
+#   netlify build --offline && netlify deploy --prod --no-build --dir .netlify/static --site inflora-kw
