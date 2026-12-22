@@ -11,7 +11,6 @@ export default function InfluencerCard({ b, L, action, selected = false }: { b: 
   const total = b.blogger_socials.reduce((s, x) => s + (x.followers || 0), 0);
   const facts = [b.age ? `${b.age} ${L.years}` : null, b.gender ? L[b.gender] : null, b.nationality].filter(Boolean);
   const place = [b.area, b.country].filter(Boolean).join("، ");
-  const prices = [...b.blogger_services].sort((x, y) => x.price_kwd - y.price_kwd);
   return (
     <div className={`flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition ${selected ? "border-ink ring-2 ring-ink/15" : "border-ink/10"}`} data-card={b.user_id}>
       <div className="flex gap-4 p-4">
@@ -43,7 +42,7 @@ export default function InfluencerCard({ b, L, action, selected = false }: { b: 
         </div>
       )}
 
-      <div className="mt-3 grid grid-cols-1 gap-3 border-t border-ink/10 p-4 text-xs sm:grid-cols-2">
+      <div className="mt-3 border-t border-ink/10 p-4 text-xs">
         <ul className="space-y-1">
           {b.blogger_socials.map((s) => (
             <li key={s.platform} className="flex justify-between gap-2">
@@ -59,17 +58,9 @@ export default function InfluencerCard({ b, L, action, selected = false }: { b: 
             </li>
           )}
         </ul>
-        <ul className="space-y-1">
-          {prices.length ? prices.map((s) => (
-            <li key={s.service} className="flex justify-between gap-2"><span>{L[`s_${s.service}`]}</span><span dir="ltr" className="font-medium">{Number(s.price_kwd).toFixed(3)} KD</span></li>
-          )) : <li className="text-ink/45">{L.noPrices}</li>}
-        </ul>
+
       </div>
 
-      <div className="mt-auto flex flex-wrap gap-1 px-4 pb-4 text-[11px]">
-        {b.accepts_paid && <span className="rounded-full border border-ink/15 px-2 py-0.5">{L.acceptsPaidShort}</span>}
-        {b.accepts_gifts && <span className="rounded-full border border-ink/15 px-2 py-0.5">{L.acceptsGiftsShort}</span>}
-      </div>
     </div>
   );
 }

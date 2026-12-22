@@ -27,7 +27,7 @@ export default async function NewCampaign() {
     "step_basics", "step_brief", "step_files", "step_when", "step_reward", "step_pick", "brandLabel", "campaignTitle", "campaignTitlePh", "platforms",
     "contentTypes", "deliverables", "deliverablesPh", "brief", "briefPh", "dos", "dosPh", "donts", "dontsPh", "hashtags", "hashtagsPh", "filesHint",
     "addFiles", "removeFile", "locationType", "lt_onsite", "lt_delivery", "lt_remote", "eventDate", "eventTime", "locationName", "locationNamePh",
-    "locationAddress", "mapLink", "rewardType", "rw_paid", "rw_gift", "rw_experience", "rw_mixed", "rewardDetails", "rewardDetailsPh", "feeKwd",
+    "locationAddress", "mapLink", "rewardType", "rw_voucher", "rw_gift_card", "rw_product", "rw_experience", "rw_service", "rw_other", "rewardHint", "needReward", "needRewardDetails", "rewardDetails", "rewardDetailsPh", "feeKwd",
     "pickHint", "pickInterestsFirst", "select", "selected", "selectedCount", "noMatches", "sendInvites", "publishing", "uploading", "needInfluencer",
     "needTitle", "needBrief", "needApproval", "followers", "gender", "female", "male", "minFollowers", "newCampaign", "error", "sec_niche",
   ];

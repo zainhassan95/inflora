@@ -37,6 +37,7 @@ export default async function Footer() {
             <li><Link className="hover:underline" href="/#businesses">{t("navBusinesses")}</Link></li>
             <li><Link className="hover:underline" href="/#creators">{t("navCreators")}</Link></li>
             <li><Link className="hover:underline" href="/#how">{t("navHow")}</Link></li>
+            <li><Link className="hover:underline" href="/#pricing">{t("navPricing")}</Link></li>
             <li><Link className="hover:underline" href="/#faq">{t("navFaq")}</Link></li>
           </ul>
         </div>

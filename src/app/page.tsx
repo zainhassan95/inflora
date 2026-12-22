@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Pricing from "@/components/Pricing";
 import { getT } from "@/lib/i18n";
 import { getHomeContent } from "@/lib/home-content";
 import Icon from "@/components/Icon";
@@ -191,6 +192,8 @@ export default async function Home() {
           <p className="mt-3 text-xs text-sand/50">{c.exampleNote}</p>
         </div>
       </section>
+
+      <Pricing lang={lang} />
 
       {/* FAQ */}
       <section id="faq" className="scroll-mt-20 py-10">

@@ -93,11 +93,11 @@ async function Invitations() {
   const { t } = await getT();
   const { data } = await supabase
     .from("campaign_invites")
-    .select("id, status, campaign_id, campaigns(title, event_date, location_name, brands(name, logo_url))")
+    .select("id, status, campaign_id, campaigns(title, event_date, location_name, reward_type, reward_details, brands(name, logo_url))")
     .eq("influencer_id", user.id)
     .neq("status", "cancelled")
     .order("created_at", { ascending: false });
-  type Row = { id: string; status: string; campaign_id: string; campaigns: { title: string; event_date: string | null; location_name: string | null; brands: { name: string; logo_url: string | null } | null } | null };
+  type Row = { id: string; status: string; campaign_id: string; campaigns: { title: string; event_date: string | null; location_name: string | null; reward_type: string; reward_details: string | null; brands: { name: string; logo_url: string | null } | null } | null };
   const rows = (data ?? []) as unknown as Row[];
   return (
     <section className="card">
@@ -114,6 +114,7 @@ async function Invitations() {
               <div className="min-w-0 flex-1">
                 <div className="text-sm">{r.status === "pending" ? t("inviteMsg", { brand: r.campaigns?.brands?.name }) : <><b>{r.campaigns?.brands?.name}</b> · {t(`is_${r.status}`)}</>}</div>
                 <div className="text-xs text-ink/55">{[r.campaigns?.title, r.campaigns?.event_date, r.campaigns?.location_name].filter(Boolean).join(" · ")}</div>
+                {r.campaigns && <div className="mt-1 text-xs"><span className="font-medium">🎁 {t(`rw_${r.campaigns.reward_type}`)}</span>{r.campaigns.reward_details && ` · ${r.campaigns.reward_details}`}</div>}
               </div>
               <Link className="btn-ghost text-sm" href={`/campaigns/${r.campaign_id}`}>{t("viewCampaign")}</Link>
               {r.status === "pending" && (

@@ -104,8 +104,6 @@ export async function updateInfluencer(id: string, formData: FormData) {
     country: orNull(formData, "country"),
     area: orNull(formData, "area"),
     niches: formData.getAll("niches").map(String).filter((n) => (NICHES as readonly string[]).includes(n)),
-    accepts_paid: formData.get("accepts_paid") === "on",
-    accepts_gifts: formData.get("accepts_gifts") === "on",
     avg_views: num(formData, "avg_views"),
     engagement_rate: num(formData, "engagement_rate"),
     updated_at: new Date().toISOString(),
@@ -126,16 +124,6 @@ export async function updateInfluencer(id: string, formData: FormData) {
       { user_id: id, platform: pf, handle, url: orNull(formData, `u_${pf}`), followers: num(formData, `f_${pf}`) ?? 0 },
       { onConflict: "user_id,platform" },
     );
-    if (r.error) done(path, r.error.message);
-  }
-  // Prices: an empty price removes that service.
-  for (const sv of SERVICES) {
-    const price = num(formData, `price_${sv}`);
-    if (price == null) {
-      await supabase.from("blogger_services").delete().eq("user_id", id).eq("service", sv);
-      continue;
-    }
-    const r = await supabase.from("blogger_services").upsert({ user_id: id, service: sv, price_kwd: price }, { onConflict: "user_id,service" });
     if (r.error) done(path, r.error.message);
   }
   await log(supabase, user.id, "update_influencer", "profile", id, { display_name: profile.display_name });
@@ -205,7 +193,7 @@ export async function updateCampaign(id: string, formData: FormData) {
     dos: orNull(formData, "dos"),
     donts: orNull(formData, "donts"),
     hashtags: orNull(formData, "hashtags"),
-    reward_type: choose("reward_type", ["paid", "gift", "experience", "mixed"], "paid"),
+    reward_type: choose("reward_type", ["voucher", "gift_card", "product", "experience", "service", "other"], "other"),
     reward_details: orNull(formData, "reward_details"),
     fee_kwd: num(formData, "fee_kwd"),
     location_type: choose("location_type", ["onsite", "delivery", "remote"], "onsite"),

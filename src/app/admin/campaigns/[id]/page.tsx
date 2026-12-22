@@ -80,7 +80,7 @@ export default async function AdminCampaignEdit({ params, searchParams }: { para
           <F label={t("locationAddress")}><input name="location_address" defaultValue={c.location_address ?? ""} className="input" /></F>
           <F label={t("mapLink")} wide><input name="location_map_url" defaultValue={c.location_map_url ?? ""} className="input" dir="ltr" /></F>
         </div>
-        <div><div className="label">{t("rewardType")}</div><div className="flex flex-wrap gap-2">{["paid", "gift", "experience", "mixed"].map((k) => chip("reward_type", k, t(`rw_${k}`), c.reward_type === k, "radio"))}</div></div>
+        <div><div className="label">{t("rewardType")}</div><div className="flex flex-wrap gap-2">{["voucher", "gift_card", "product", "experience", "service", "other"].map((k) => chip("reward_type", k, t(`rw_${k}`), c.reward_type === k, "radio"))}</div></div>
         <div className="grid gap-4 md:grid-cols-2">
           <F label={t("rewardDetails")}><input name="reward_details" defaultValue={c.reward_details ?? ""} className="input" /></F>
           <F label={t("feeKwd")}><input name="fee_kwd" type="number" min={0} step="0.001" defaultValue={c.fee_kwd ?? ""} className="input" dir="ltr" /></F>

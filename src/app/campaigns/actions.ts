@@ -15,6 +15,7 @@ export async function createCampaign(formData: FormData): Promise<CreateResult> 
   const title = str(formData, "title");
   if (!title) return { error: "needTitle" };
   if (!str(formData, "brief")) return { error: "needBrief" };
+  if (!str(formData, "reward_details")) return { error: "needRewardDetails" };
   const fee = Number(str(formData, "fee_kwd"));
   const row = {
     owner_id: user.id,
@@ -28,7 +29,7 @@ export async function createCampaign(formData: FormData): Promise<CreateResult> 
     dos: str(formData, "dos") || null,
     donts: str(formData, "donts") || null,
     hashtags: str(formData, "hashtags") || null,
-    reward_type: ["paid", "gift", "experience", "mixed"].includes(str(formData, "reward_type")) ? str(formData, "reward_type") : "paid",
+    reward_type: ["voucher", "gift_card", "product", "experience", "service", "other"].includes(str(formData, "reward_type")) ? str(formData, "reward_type") : "other",
     reward_details: str(formData, "reward_details") || null,
     fee_kwd: str(formData, "fee_kwd") && !isNaN(fee) && fee >= 0 ? fee : null,
     location_type: ["onsite", "delivery", "remote"].includes(str(formData, "location_type")) ? str(formData, "location_type") : "onsite",

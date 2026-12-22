@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireMe } from "@/lib/auth";
-import { getT, NICHES, PLATFORMS, SERVICES } from "@/lib/i18n";
+import { getT, NICHES, PLATFORMS } from "@/lib/i18n";
 import { BLOGGER_SELECT, type BloggerFull } from "@/components/BloggerCard";
 import SubmitButton from "@/components/SubmitButton";
 import { saveBlogger } from "./actions";
@@ -13,7 +13,6 @@ export default async function BloggerOnboarding({ searchParams }: { searchParams
   const { data } = await supabase.from("blogger_profiles").select(BLOGGER_SELECT).eq("user_id", user.id).maybeSingle();
   const b = data as BloggerFull | null;
   const social = (p: string) => b?.blogger_socials.find((s) => s.platform === p);
-  const price = (s: string) => b?.blogger_services.find((x) => x.service === s)?.price_kwd;
   const canSubmit = profile.status === "incomplete" || profile.status === "rejected";
 
   return (
@@ -84,22 +83,6 @@ export default async function BloggerOnboarding({ searchParams }: { searchParams
             </label>
           ))}
         </div>
-      </section>
-
-      <section className="card space-y-3">
-        <h2 className="h2">{t("sec_services")}</h2>
-        <p className="text-xs text-black/60">{t("priceHint")}</p>
-        <div className="grid gap-3 md:grid-cols-3">
-          {SERVICES.map((s) => (
-            <div key={s}><label className="label">{t(`s_${s}`)}</label><input className="input" dir="ltr" type="number" step="0.001" min={0} name={`price_${s}`} defaultValue={price(s) ?? ""} /></div>
-          ))}
-        </div>
-      </section>
-
-      <section className="card space-y-2">
-        <h2 className="h2">{t("sec_participation")}</h2>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="accepts_paid" defaultChecked={b?.accepts_paid ?? true} className="accent-black" />{t("acceptsPaid")}</label>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="accepts_gifts" defaultChecked={b?.accepts_gifts ?? false} className="accent-black" />{t("acceptsGifts")}</label>
       </section>
 
       <div className="flex flex-wrap gap-3">

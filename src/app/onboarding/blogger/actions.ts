@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { requireMe, uploadMedia } from "@/lib/auth";
-import { NICHES, PLATFORMS, SERVICES } from "@/lib/i18n";
+import { NICHES, PLATFORMS } from "@/lib/i18n";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string) => {
@@ -37,8 +37,6 @@ export async function saveBlogger(formData: FormData) {
     country: str(formData, "country") || "Kuwait",
     area: str(formData, "area") || null,
     niches,
-    accepts_paid: formData.get("accepts_paid") === "on",
-    accepts_gifts: formData.get("accepts_gifts") === "on",
     avg_views: num(formData, "avg_views"),
     engagement_rate: num(formData, "engagement_rate"),
     portfolio_links: links,
@@ -50,19 +48,10 @@ export async function saveBlogger(formData: FormData) {
     const handle = str(formData, `handle_${p}`).replace(/^@/, "");
     return handle ? { user_id: user.id, platform: p, handle, url: str(formData, `url_${p}`) || null, followers: num(formData, `followers_${p}`) ?? 0 } : null;
   }).filter((x) => x !== null);
-  const services = SERVICES.map((s) => {
-    const price = num(formData, `price_${s}`);
-    return price != null ? { user_id: user.id, service: s, price_kwd: price } : null;
-  }).filter((x) => x !== null);
 
   await supabase.from("blogger_socials").delete().eq("user_id", user.id);
   if (socials.length) {
     const r = await supabase.from("blogger_socials").insert(socials);
-    if (r.error) fail(r.error.message);
-  }
-  await supabase.from("blogger_services").delete().eq("user_id", user.id);
-  if (services.length) {
-    const r = await supabase.from("blogger_services").insert(services);
     if (r.error) fail(r.error.message);
   }
 

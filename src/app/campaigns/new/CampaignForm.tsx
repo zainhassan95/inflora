@@ -56,7 +56,7 @@ export default function CampaignForm({
   const [minFollowers, setMinFollowers] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [locationType, setLocationType] = useState("onsite");
-  const [rewardType, setRewardType] = useState("paid");
+  const [rewardType, setRewardType] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -96,6 +96,8 @@ export default function CampaignForm({
     fd.delete("files");
     if (!String(fd.get("title") || "").trim()) return setError(t.needTitle);
     if (!String(fd.get("brief") || "").trim()) return setError(t.needBrief);
+    if (!rewardType) return setError(t.needReward);
+    if (!String(fd.get("reward_details") || "").trim()) return setError(t.needRewardDetails);
     if (!selected.length) return setError(t.needInfluencer);
 
     setBusy(t.publishing);
@@ -216,19 +218,18 @@ export default function CampaignForm({
       </Section>
 
       <Section n={5} title={t.step_reward}>
-        <div className="flex flex-wrap gap-2">
-          {(["paid", "gift", "experience", "mixed"] as const).map((k) => (
-            <label key={k} className="chip cursor-pointer gap-1.5 bg-white py-1.5 text-sm has-[:checked]:border-ink has-[:checked]:bg-stone">
-              <input type="radio" name="reward_type" value={k} checked={rewardType === k} onChange={() => setRewardType(k)} className="accent-[#1a2320]" />
+        <p className="text-sm text-ink/60">{t.rewardHint}</p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {(["voucher", "gift_card", "product", "experience", "service", "other"] as const).map((k) => (
+            <label key={k} className="flex cursor-pointer items-center gap-2 rounded-xl border border-ink/15 bg-white px-3 py-2.5 text-sm has-[:checked]:border-ink has-[:checked]:bg-stone">
+              <input type="radio" name="reward_type" value={k} checked={rewardType === k} onChange={() => setRewardType(k)} className="accent-[#1a2320]" data-reward={k} />
               {t[`rw_${k}`]}
             </label>
           ))}
         </div>
         <div className="grid gap-4 md:grid-cols-2">
-          <div><label className="label">{t.rewardDetails}</label><input name="reward_details" className="input" placeholder={t.rewardDetailsPh} /></div>
-          {(rewardType === "paid" || rewardType === "mixed") && (
-            <div><label className="label">{t.feeKwd}</label><input name="fee_kwd" type="number" min={0} step="0.001" dir="ltr" className="input" /></div>
-          )}
+          <div><label className="label">{t.rewardDetails} *</label><input name="reward_details" className="input" placeholder={t.rewardDetailsPh} /></div>
+          <div><label className="label">{t.feeKwd}</label><input name="fee_kwd" type="number" min={0} step="0.001" dir="ltr" className="input" placeholder="KD" /></div>
         </div>
       </Section>
 

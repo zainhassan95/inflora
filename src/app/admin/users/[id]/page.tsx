@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin, type Profile } from "@/lib/auth";
-import { getT, NICHES, PLATFORMS, SERVICES } from "@/lib/i18n";
+import { getT, NICHES, PLATFORMS } from "@/lib/i18n";
 import { StatusBadge } from "@/components/StatusBanner";
 import { Avatar, BLOGGER_SELECT, type BloggerFull } from "@/components/BloggerCard";
 import SubmitButton from "@/components/SubmitButton";
@@ -30,7 +30,6 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
   ]);
   const b = bp as BloggerFull | null;
   const social = (pf: string) => b?.blogger_socials.find((s) => s.platform === pf);
-  const price = (sv: string) => b?.blogger_services.find((s) => s.service === sv)?.price_kwd;
   const back = isInf ? "/admin/influencers" : "/admin/businesses";
 
   return (
@@ -88,10 +87,6 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
             <F label={t("avgViews")}><input name="avg_views" type="number" min={0} defaultValue={b?.avg_views ?? ""} className="input" dir="ltr" /></F>
             <F label={t("engagement")}><input name="engagement_rate" type="number" min={0} step="0.01" defaultValue={b?.engagement_rate ?? ""} className="input" dir="ltr" /></F>
           </div>
-          <div className="flex flex-wrap gap-4 text-sm">
-            <label className="flex items-center gap-2"><input type="checkbox" name="accepts_paid" defaultChecked={b?.accepts_paid ?? true} />{t("acceptsPaidShort")}</label>
-            <label className="flex items-center gap-2"><input type="checkbox" name="accepts_gifts" defaultChecked={b?.accepts_gifts ?? true} />{t("acceptsGiftsShort")}</label>
-          </div>
           <div>
             <div className="label">{t("adm_interests")}</div>
             <div className="flex flex-wrap gap-2">
@@ -113,18 +108,6 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
                   <input name={`u_${pf}`} defaultValue={social(pf)?.url ?? ""} placeholder="https://…" className="input" dir="ltr" />
                   <input name={`f_${pf}`} type="number" min={0} defaultValue={social(pf)?.followers ?? ""} placeholder={t("followers")} className="input" dir="ltr" />
                 </div>
-              ))}
-            </div>
-          </div>
-          <div>
-            <div className="label">{t("adm_prices")}</div>
-            <p className="mb-2 text-xs text-ink/50">{t("adm_pricesHint")}</p>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {SERVICES.map((sv) => (
-                <label key={sv} className="flex items-center gap-2 text-sm">
-                  <span className="w-32 shrink-0">{t(`s_${sv}`)}</span>
-                  <input name={`price_${sv}`} type="number" min={0} step="0.001" defaultValue={price(sv) ?? ""} className="input" dir="ltr" placeholder="KD" />
-                </label>
               ))}
             </div>
           </div>

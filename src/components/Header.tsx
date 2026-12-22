@@ -30,6 +30,7 @@ export default async function Header() {
               <Link className="btn-ghost hidden hover:bg-white/10 md:inline-flex" href="/#businesses">{t("navBusinesses")}</Link>
               <Link className="btn-ghost hidden hover:bg-white/10 md:inline-flex" href="/#creators">{t("navCreators")}</Link>
               <Link className="btn-ghost hidden hover:bg-white/10 md:inline-flex" href="/#how">{t("navHow")}</Link>
+              <Link className="btn-ghost hidden hover:bg-white/10 md:inline-flex" href="/#pricing">{t("navPricing")}</Link>
             </>
           )}
           {isAdmin(profile) && (
