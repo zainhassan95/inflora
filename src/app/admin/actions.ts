@@ -15,6 +15,7 @@ export async function reviewAccount(decision: string, formData: FormData) {
     reviewed_at: new Date().toISOString(),
     reviewed_by: user.id,
   }).eq("id", id);
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
+  revalidatePath("/notifications");
   revalidatePath(`/admin/users/${id}`);
 }

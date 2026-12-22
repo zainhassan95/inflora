@@ -3,7 +3,7 @@ import { requireAdmin, type Profile } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
 import { StatusBadge } from "@/components/StatusBanner";
 import ReviewButtons from "./ReviewButtons";
-import AdminTabs from "./AdminTabs";
+import AdminTabs, { adminTabLabels } from "./AdminTabs";
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ role?: string; status?: string }> }) {
   const { supabase } = await requireAdmin();
@@ -22,7 +22,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-8">
       <h1 className="h1">{t("admin")}</h1>
-      <AdminTabs active="accounts" labels={{ accounts: t("adm_accounts"), campaigns: t("campaigns") }} />
+      <AdminTabs active="accounts" labels={adminTabLabels(t)} />
       <div className="grid gap-3 sm:grid-cols-3">
         {[["blogger", counts.bloggers], ["business", counts.businesses], ["pendingReview", counts.pending]].map(([k, v]) => (
           <div key={k} className="card"><div className="text-sm text-black/60">{t(String(k))}</div><div className="font-serif text-3xl">{v}</div></div>

@@ -55,7 +55,14 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
       },
     },
   });
-  if (error) return { error: error.message };
+  if (error) {
+    const m = error.message.toLowerCase();
+    if (m.includes("rate limit")) return { error: "errRateLimit" };
+    if (m.includes("already registered") || m.includes("already been registered")) return { error: "errEmailTaken" };
+    if (m.includes("password")) return { error: "errPassword" };
+    if (m.includes("invalid") && m.includes("email")) return { error: "errEmail" };
+    return { error: error.message };
+  }
 
   // Save the profile photo. Before the email is confirmed there is no session, so the server-only admin client does it.
   if (role === "blogger" && hasPhoto && data.user) {

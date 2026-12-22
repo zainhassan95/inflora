@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
 import LiveRefresh from "@/components/LiveRefresh";
 import { Avatar } from "@/components/BloggerCard";
-import AdminTabs from "../AdminTabs";
+import AdminTabs, { adminTabLabels } from "../AdminTabs";
 
 type Row = {
   id: string; title: string; status: string; created_at: string; event_date: string | null; location_type: string; location_name: string | null;
@@ -66,7 +66,7 @@ export default async function AdminCampaigns({ searchParams }: { searchParams: P
         <h1 className="h1">{t("admin")}</h1>
         <LiveRefresh table="campaign_invites" filter="status=neq.__none__" label={t("live")} />
       </div>
-      <AdminTabs active="campaigns" labels={{ accounts: t("adm_accounts"), campaigns: t("campaigns") }} />
+      <AdminTabs active="campaigns" labels={adminTabLabels(t)} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         {stats.map(([k, v]) => (
@@ -107,7 +107,7 @@ export default async function AdminCampaigns({ searchParams }: { searchParams: P
                   <span className={`chip ${tone.accepted}`}>✓ {cnt("accepted")}</span>
                   <span className={`chip ${tone.pending}`}>… {cnt("pending")}</span>
                   <span className={`chip ${tone.declined}`}>✕ {cnt("declined")}</span>
-                  <Link href={`/campaigns/${c.id}`} className="btn-outline px-3 py-1 text-xs">{t("viewCampaign")}</Link>
+                  <Link href={`/admin/campaigns/${c.id}`} className="btn-outline px-3 py-1 text-xs" data-testid="edit-campaign">{t("adm_edit")}</Link>
                 </summary>
                 <div className="border-t border-ink/10 px-4 pb-4">
                   {!c.campaign_invites.length && <p className="pt-3 text-sm text-ink/60">{t("noInvitations")}</p>}

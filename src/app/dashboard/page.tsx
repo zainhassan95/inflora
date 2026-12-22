@@ -19,7 +19,7 @@ export default async function Dashboard() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="h1">{t("dashboard")}</h1>
-          <Link className="btn" href="/onboarding/blogger">{t("bloggerProfile")}</Link>
+          <Link className="btn-outline" href="/onboarding/blogger">{t("bloggerProfile")}</Link>
         </div>
         <StatusBanner profile={profile} lang={lang} />
         <Invitations />
@@ -38,6 +38,7 @@ export default async function Dashboard() {
         <h1 className="h1">{t("dashboard")}</h1>
         <div className="flex gap-2">
           {profile.status === "approved" && <Link className="btn-outline" href="/bloggers">{t("browseBloggers")}</Link>}
+          <Link className="btn-outline" href="/analytics" data-testid="biz-analytics">{t("analytics")}</Link>
           {profile.status === "approved" && <Link className="btn" href="/campaigns/new" data-testid="new-campaign">+ {t("newCampaign")}</Link>}
           <Link className="btn-outline" href="/onboarding/business">{t("businessProfile")}</Link>
         </div>

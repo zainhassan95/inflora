@@ -1,0 +1,20 @@
+/** Simple outline marks for the footer links. */
+export default function SocialIcon({ name }: { name: string }) {
+  const c = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+  switch (name) {
+    case "social_instagram":
+      return <svg {...c}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r=".6" fill="currentColor" /></svg>;
+    case "social_tiktok":
+      return <svg {...c}><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" /><path d="M14 3c.5 2.8 2.3 4.5 5 4.8" /></svg>;
+    case "social_snapchat":
+      return <svg {...c}><path d="M12 3c3 0 5 2.2 5 5v2.5l2 .8c.4.2.3.8-.1.9l-2 .6c.6 1.6 1.8 2.8 3.4 3.3-.3.8-1.6 1-2.8 1.1-.2.6-.3 1.2-.7 1.3-.6.1-1.6-.4-2.8 0-1 .4-1.6 1.5-2.9 1.5s-2-1.1-3-1.5c-1.2-.4-2.1.1-2.7 0-.4-.1-.5-.7-.7-1.3-1.2-.1-2.5-.3-2.8-1.1 1.6-.5 2.8-1.7 3.4-3.3l-2-.6c-.4-.1-.5-.7-.1-.9l2-.8V8c0-2.8 2-5 5-5z" /></svg>;
+    case "social_x":
+      return <svg {...c}><path d="M4 4l16 16M20 4L4 20" /></svg>;
+    case "social_youtube":
+      return <svg {...c}><rect x="2.5" y="5.5" width="19" height="13" rx="3.5" /><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" /></svg>;
+    case "social_linkedin":
+      return <svg {...c}><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10.5V16M8 7.5v.01M12 16v-3.2c0-1.4 1-2.3 2.2-2.3s2 .9 2 2.3V16M12 10.5V16" /></svg>;
+    default:
+      return <svg {...c}><circle cx="12" cy="12" r="8" /></svg>;
+  }
+}

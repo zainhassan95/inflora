@@ -12,6 +12,11 @@ export default async function Header() {
     const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null);
     unread = count ?? 0;
   }
+  let pendingAccounts = 0;
+  if (isAdmin(profile)) {
+    const { count } = await supabase.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending");
+    pendingAccounts = count ?? 0;
+  }
   return (
     <header className="sticky top-0 z-30 bg-ink text-sand">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
@@ -28,7 +33,10 @@ export default async function Header() {
             </>
           )}
           {isAdmin(profile) && (
-            <Link className="btn-ghost hover:bg-white/10" href="/admin">{t("admin")}</Link>
+            <Link className="btn-ghost relative hover:bg-white/10" href="/admin" data-testid="admin-link">
+              {t("admin")}
+              {pendingAccounts > 0 && <span className="ms-1.5 rounded-full bg-sand px-1.5 text-[11px] font-semibold text-ink" title={t("adm_pendingBadge")} data-testid="pending-count">{pendingAccounts}</span>}
+            </Link>
           )}
           {profile ? (
             <>

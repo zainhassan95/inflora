@@ -22,7 +22,7 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims?.sub;
   const path = request.nextUrl.pathname;
-  const protectedPaths = ["/dashboard", "/onboarding", "/admin", "/bloggers", "/campaigns", "/notifications"];
+  const protectedPaths = ["/dashboard", "/onboarding", "/admin", "/bloggers", "/campaigns", "/notifications", "/analytics"];
   if (!user && protectedPaths.some((p) => path.startsWith(p))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";

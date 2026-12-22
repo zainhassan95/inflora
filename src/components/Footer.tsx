@@ -1,14 +1,35 @@
 import Link from "next/link";
 import { getT } from "@/lib/i18n";
+import { getSettings, SOCIAL_KEYS, socialUrl } from "@/lib/settings";
+import SocialIcon from "./SocialIcon";
 
 export default async function Footer() {
   const { t } = await getT();
+  const st = await getSettings();
+  const socials = SOCIAL_KEYS.map((k) => ({ k, url: socialUrl(k, st[k] ?? "") })).filter((x) => x.url);
+  const wa = (st.contact_whatsapp ?? "").replace(/[^0-9]/g, "");
   return (
     <footer className="mt-20 bg-ink text-sand">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-3">
         <div dir="ltr" className="md:col-span-1 rtl:text-right">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/inflora-lockup-light.png" alt="inflora — Where Influence Grows" className="h-20 w-auto rtl:ms-auto" />
+          {socials.length > 0 && (
+            <div className="mt-5 flex flex-wrap gap-2 rtl:justify-end" data-testid="footer-socials">
+              {socials.map(({ k, url }) => (
+                <a key={k} href={url!} target="_blank" rel="noreferrer" aria-label={t(`set_${k}`)} className="flex h-9 w-9 items-center justify-center rounded-full border border-sand/25 hover:bg-sand/10">
+                  <SocialIcon name={k} />
+                </a>
+              ))}
+            </div>
+          )}
+          {(wa || st.contact_phone || st.contact_email) && (
+            <div className="mt-4 space-y-1 text-sm text-sand/80 rtl:text-right">
+              {wa && <div><a className="hover:underline" href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer">WhatsApp {st.contact_whatsapp}</a></div>}
+              {st.contact_phone && <div><a className="hover:underline" href={`tel:${st.contact_phone.replace(/\s/g, "")}`}>{st.contact_phone}</a></div>}
+              {st.contact_email && <div><a className="hover:underline" href={`mailto:${st.contact_email}`}>{st.contact_email}</a></div>}
+            </div>
+          )}
         </div>
         <div className="text-sm">
           <div className="eyebrow mb-3 text-sand/60">{t("footerPlatform")}</div>
