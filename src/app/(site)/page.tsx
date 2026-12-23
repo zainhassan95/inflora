@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Pricing from "@/components/Pricing";
-import { getT } from "@/lib/i18n";
+import { getT, NICHES } from "@/lib/i18n";
+import { getAdminClient } from "@/lib/supabase/admin";
 import { getHomeContent } from "@/lib/home-content";
 import Icon from "@/components/Icon";
 
@@ -12,66 +13,73 @@ function Title({ children, light = false }: { children: React.ReactNode; light?:
   return <h2 className={`mt-3 font-serif text-3xl leading-tight md:text-5xl ${light ? "text-cream" : "text-ink"}`}>{children}</h2>;
 }
 
+const CHIPS = ["food", "beauty", "fashion", "lifestyle", "fitness", "travel", "tech", "family"];
+const FEATURED = ["food", "beauty", "fashion", "lifestyle"];
+const TONES = ["bg-[#e8dcc6] text-ink", "bg-[#d8c8d0] text-ink", "bg-[#2f3d37] text-cream", "bg-[#c9d3c4] text-ink"];
+const ICON: Record<string, string> = { food: "food", beauty: "spark", fashion: "bag", lifestyle: "heart" };
+
+/** How many approved influencers each interest has (numbers only, no personal details), for the home page. */
+async function influencerCounts(): Promise<Record<string, number>> {
+  const admin = getAdminClient();
+  if (!admin) return {};
+  const { data } = await admin.from("blogger_profiles").select("niches, profiles!inner(status)").eq("profiles.status", "approved");
+  const out: Record<string, number> = {};
+  for (const r of data ?? []) for (const n of (r.niches as string[]) ?? []) out[n] = (out[n] ?? 0) + 1;
+  return out;
+}
+
 export default async function Home() {
-  const { lang } = await getT();
+  const { lang, t } = await getT();
   const c = getHomeContent(lang);
+  const counts = await influencerCounts();
   const num = (n: number) => (lang === "ar" ? n.toLocaleString("ar-EG") : String(n));
 
   return (
     <div className="-mt-8">
-      {/* Hero */}
-      <section className="full-bleed overflow-hidden bg-ink text-sand">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-14 md:grid-cols-2 md:pt-20">
-          <div>
-            <Eyebrow light>{c.heroEyebrow}</Eyebrow>
-            <h1 className="mt-5 font-serif text-5xl leading-[1.05] text-cream md:text-7xl">{c.heroTitle}</h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-sand/85 md:text-lg">{c.heroText}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link className="btn-sand px-7 py-3 text-base" href="/signup?role=business">{c.ctaBusiness}</Link>
-              <Link className="btn-outline-light px-7 py-3 text-base" href="/signup?role=blogger">{c.ctaCreator}</Link>
+      {/* Hero: dark rounded panel, big headline, interest search, interest cards */}
+      <section className="full-bleed px-3 pt-3 md:px-5">
+        <div className="dots relative overflow-hidden rounded-[2rem] bg-ink px-4 pb-10 pt-16 text-sand md:pb-14 md:pt-24">
+          <div className="mx-auto max-w-5xl text-center">
+            <p className="text-sm text-sand/75">{c.heroEyebrow}</p>
+            <h1 className="mx-auto mt-4 max-w-4xl font-serif text-5xl leading-[1.1] text-cream md:text-7xl">{c.heroTitle}</h1>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-sand/80 md:text-lg">{c.heroText}</p>
+
+            <form action="/signup" className="mx-auto mt-10 flex max-w-3xl items-center gap-2 rounded-full bg-white p-1.5 text-start text-ink shadow-xl" data-testid="hero-search">
+              <input type="hidden" name="role" value="business" />
+              <select name="interest" aria-label={lang === "ar" ? "الاهتمام" : "Interest"} className="min-w-0 flex-1 cursor-pointer rounded-full bg-transparent px-4 py-3 text-sm outline-none md:text-base">
+                <option value="">{lang === "ar" ? "ما نوع البلوقرز الذي تبحث عنه؟" : "What kind of influencers do you need?"}</option>
+                {NICHES.map((n) => <option key={n} value={n}>{t(`n_${n}`)}</option>)}
+              </select>
+              <button className="shrink-0 rounded-full bg-ink px-6 py-3 text-sm font-medium text-cream transition hover:bg-ink-soft md:px-8 md:text-base">{lang === "ar" ? "ابحث" : "Search"}</button>
+            </form>
+            <div className="mx-auto mt-5 flex max-w-4xl flex-wrap justify-center gap-2">
+              {CHIPS.map((n) => (
+                <Link key={n} href={`/signup?role=business&interest=${n}`} className="rounded-full border border-sand/25 px-4 py-1.5 text-sm text-sand/90 transition hover:border-sand hover:bg-white/5">{t(`n_${n}`)}</Link>
+              ))}
             </div>
-            <p className="mt-6 text-xs text-sand/60">{c.heroNote}</p>
           </div>
 
-          {/* Product preview card */}
-          <div className="relative">
-            <div className="absolute -inset-6 rounded-[2rem] bg-sand/5 blur-2xl" aria-hidden />
-            <div className="relative rounded-3xl border border-sand/15 bg-ink-soft p-6 shadow-2xl">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <div className="font-medium text-cream">{c.mock.title}</div>
-                  <div className="mt-1 text-xs text-sand/60">{c.mock.meta}</div>
-                </div>
-                <span className="rounded-full bg-sand/15 px-3 py-1 text-xs text-sand">{c.mock.status}</span>
-              </div>
-              <div className="mt-6 grid grid-cols-3 gap-3 text-center">
-                {[[c.mock.applied, num(35)], [c.mock.selected, `${num(18)}/${num(20)}`], [c.mock.reward, lang === "ar" ? "١٠ د.ك" : "10 KD"]].map(([k, v]) => (
-                  <div key={k} className="rounded-2xl bg-ink/60 px-2 py-4">
-                    <div className="font-serif text-3xl text-cream">{v}</div>
-                    <div className="mt-1 text-[11px] text-sand/60">{k}</div>
-                  </div>
-                ))}
-              </div>
-              <ul className="mt-6 space-y-2">
-                {c.mock.names.map((n, i) => (
-                  <li key={n} className="flex items-center gap-3 rounded-xl bg-ink/40 px-3 py-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sand/20 text-sm text-cream">{n.slice(0, 1)}</span>
-                    <span className="flex-1 text-sm text-cream">{n}</span>
-                    <span className="text-xs text-sand/60" dir="ltr">{["12.4K", "18.5K", "9.1K", "31K", "7.8K"][i]}</span>
-                    <span className={`flex h-6 w-6 items-center justify-center rounded-full ${i < 4 ? "bg-sand text-ink" : "border border-sand/40 text-transparent"}`}>
-                      <Icon name="check" className="h-4 w-4" />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <div className="mx-auto mt-12 grid max-w-6xl grid-cols-2 gap-3 md:grid-cols-4">
+            {FEATURED.map((n, i) => (
+              <Link key={n} href={`/signup?role=business&interest=${n}`} className={`group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl p-4 text-start transition hover:-translate-y-1 ${TONES[i]}`}>
+                <span className="w-fit rounded-full bg-black/25 px-2.5 py-1 text-xs text-white backdrop-blur">
+                  {counts[n] ? `${num(counts[n])} ${lang === "ar" ? "بلوقر" : counts[n] === 1 ? "influencer" : "influencers"}` : lang === "ar" ? "جديد" : "New"}
+                </span>
+                <Icon name={ICON[n] ?? "spark"} className="mx-auto h-16 w-16 opacity-80 transition group-hover:scale-110" />
+                <span>
+                  <span className="block text-lg font-semibold leading-tight">{t(`n_${n}`)}</span>
+                  <span className="text-xs opacity-75">{lang === "ar" ? "اختر وأرسل الدعوات ←" : "Pick and invite →"}</span>
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
-        <div className="border-t border-sand/10">
-          <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 py-6 text-center text-xs text-sand/75 md:grid-cols-4 md:text-sm">
-            {c.trust.map((x) => <li key={x}>{x}</li>)}
-          </ul>
-        </div>
+      </section>
+
+      <section className="py-6">
+        <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-4 text-center text-sm text-ink/60 md:grid-cols-4">
+          {c.trust.map((x) => <li key={x}>{x}</li>)}
+        </ul>
       </section>
 
       {/* Problem / solution */}
