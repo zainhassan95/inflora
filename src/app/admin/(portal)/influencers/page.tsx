@@ -1,7 +1,8 @@
+import { getAdminClient } from "@/lib/supabase/admin";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { getT, NICHES, PLATFORMS, SERVICES } from "@/lib/i18n";
-import { BLOGGER_SELECT, type BloggerFull } from "@/components/BloggerCard";
+import { BLOGGER_SELECT_FULL, type BloggerFull } from "@/components/BloggerCard";
 import InfluencerCard, { influencerLabels } from "@/components/InfluencerCard";
 import { StatusBadge } from "@/components/StatusBanner";
 
@@ -11,7 +12,7 @@ export default async function AdminInfluencers({ searchParams }: { searchParams:
   const sp = await searchParams;
   const [{ data: people }, { data: bps }] = await Promise.all([
     supabase.from("profiles").select("id, email, phone, full_name, status, created_at").eq("role", "blogger").order("created_at", { ascending: false }),
-    supabase.from("blogger_profiles").select(BLOGGER_SELECT),
+    (getAdminClient() ?? supabase).from("blogger_profiles").select(BLOGGER_SELECT_FULL),
   ]);
   const bpBy = Object.fromEntries(((bps ?? []) as BloggerFull[]).map((b) => [b.user_id, b]));
   const q = (sp.q ?? "").trim().toLowerCase();

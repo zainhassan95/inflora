@@ -68,8 +68,7 @@ export default async function Home() {
             <h1 className="mx-auto mt-4 max-w-4xl font-serif text-5xl leading-[1.1] text-cream md:text-7xl">{c.heroTitle}</h1>
             <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-sand/80 md:text-lg">{c.heroText}</p>
 
-            <form action="/signup" className="mx-auto mt-10 flex max-w-3xl items-center gap-2 rounded-full bg-white p-1.5 text-start text-ink shadow-xl" data-testid="hero-search">
-              <input type="hidden" name="role" value="business" />
+            <form action="/search" className="mx-auto mt-10 flex max-w-3xl items-center gap-2 rounded-full bg-white p-1.5 text-start text-ink shadow-xl" data-testid="hero-search">
               <select name="interest" aria-label={lang === "ar" ? "الاهتمام" : "Interest"} className="min-w-0 flex-1 cursor-pointer rounded-full bg-transparent px-4 py-3 text-sm outline-none md:text-base">
                 <option value="">{lang === "ar" ? "ما نوع البلوقرز الذي تبحث عنه؟" : "What kind of influencers do you need?"}</option>
                 {NICHES.map((n) => <option key={n} value={n}>{t(`n_${n}`)}</option>)}
@@ -78,14 +77,14 @@ export default async function Home() {
             </form>
             <div className="mx-auto mt-5 flex max-w-4xl flex-wrap justify-center gap-2">
               {CHIPS.map((n) => (
-                <Link key={n} href={`/signup?role=business&interest=${n}`} className="rounded-full border border-sand/25 px-4 py-1.5 text-sm text-sand/90 transition hover:border-sand hover:bg-white/5">{t(`n_${n}`)}</Link>
+                <Link key={n} href={`/search?interest=${n}`} className="rounded-full border border-sand/25 px-4 py-1.5 text-sm text-sand/90 transition hover:border-sand hover:bg-white/5">{t(`n_${n}`)}</Link>
               ))}
             </div>
           </div>
 
           <div className="mx-auto mt-12 grid max-w-6xl grid-cols-2 gap-3 md:grid-cols-4">
             {people.map((f) => (
-              <Link key={f.id} href="/signup?role=business" className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-ink-soft text-start" data-testid="influencer-card">
+              <Link key={f.id} href="/search" className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-ink-soft text-start" data-testid="influencer-card">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={f.avatar} alt={f.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
@@ -101,7 +100,7 @@ export default async function Home() {
               </Link>
             ))}
             {fillers.map((n, i) => (
-              <Link key={n} href={`/signup?role=business&interest=${n}`} className={`group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl p-4 text-start transition hover:-translate-y-1 ${TONES[i]}`}>
+              <Link key={n} href={`/search?interest=${n}`} className={`group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl p-4 text-start transition hover:-translate-y-1 ${TONES[i]}`}>
                 <span className="w-fit rounded-full bg-black/25 px-2.5 py-1 text-xs text-white backdrop-blur">
                   {counts[n] ? `${num(counts[n])} ${lang === "ar" ? "بلوقر" : counts[n] === 1 ? "influencer" : "influencers"}` : lang === "ar" ? "جديد" : "New"}
                 </span>

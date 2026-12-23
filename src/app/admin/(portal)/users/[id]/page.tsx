@@ -1,9 +1,10 @@
+import { getAdminClient } from "@/lib/supabase/admin";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isSuper, requireAdmin, type Profile } from "@/lib/auth";
 import { getT, NICHES, PLATFORMS } from "@/lib/i18n";
 import { StatusBadge } from "@/components/StatusBanner";
-import { Avatar, BLOGGER_SELECT, type BloggerFull } from "@/components/BloggerCard";
+import { Avatar, BLOGGER_SELECT_FULL, type BloggerFull } from "@/components/BloggerCard";
 import SubmitButton from "@/components/SubmitButton";
 import AdminNotice from "../../AdminNotice";
 import { deleteAccount, deleteBrand, saveBrand, updateAccount, updateInfluencer } from "../../edit-actions";
@@ -23,7 +24,7 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
   const isInf = p.role === "blogger";
 
   const [{ data: bp }, { data: brands }, { data: owned }, { data: invited }] = await Promise.all([
-    isInf ? supabase.from("blogger_profiles").select(BLOGGER_SELECT).eq("user_id", id).maybeSingle() : Promise.resolve({ data: null }),
+    isInf ? (getAdminClient() ?? supabase).from("blogger_profiles").select(BLOGGER_SELECT_FULL).eq("user_id", id).maybeSingle() : Promise.resolve({ data: null }),
     !isInf ? supabase.from("brands").select("*").eq("owner_id", id).order("created_at") : Promise.resolve({ data: [] }),
     supabase.from("campaigns").select("id, title, status, created_at").eq("owner_id", id).order("created_at", { ascending: false }),
     supabase.from("campaign_invites").select("id, status, campaigns(id, title)").eq("influencer_id", id).order("created_at", { ascending: false }),

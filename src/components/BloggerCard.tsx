@@ -4,8 +4,9 @@ export type BloggerFull = {
   user_id: string;
   display_name: string;
   avatar_url: string | null;
-  bio: string | null;
-  birth_date: string | null;
+  /** Private: only on the influencer's own page and in the admin portal. */
+  bio?: string | null;
+  birth_date?: string | null;
   age: number | null;
   gender: string | null;
   nationality: string | null;
@@ -16,9 +17,9 @@ export type BloggerFull = {
   accepts_gifts: boolean;
   avg_views: number | null;
   engagement_rate: number | null;
-  portfolio_links: string[];
-  blogger_socials: { platform: string; handle: string; url: string | null; followers: number }[];
-  blogger_services: { service: string; price_kwd: number }[];
+  portfolio_links?: string[];
+  /** handle and url are private (see BLOGGER_SELECT_FULL). */
+  blogger_socials: { platform: string; handle?: string; url?: string | null; followers: number }[];
 };
 
 export function fmt(n: number | null | undefined) {
@@ -51,7 +52,7 @@ export function totalFollowers(b: BloggerFull) {
 
 /** Full profile view, used by the blogger page, the admin review page and the business browse page. */
 export function BloggerDetail({ b, lang }: { b: BloggerFull; lang: Lang }) {
-  const a = b.age ?? age(b.birth_date);
+  const a = b.age ?? age(b.birth_date ?? null);
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-4">
@@ -70,13 +71,13 @@ export function BloggerDetail({ b, lang }: { b: BloggerFull; lang: Lang }) {
         </div>
       </div>
       {b.bio && <p className="text-sm text-black/80">{b.bio}</p>}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2">
         <div className="card">
           <h3 className="mb-2 text-sm font-medium">{t(lang, "sec_socials")}</h3>
           <ul className="space-y-1 text-sm">
             {b.blogger_socials.map((s) => (
               <li key={s.platform} className="flex justify-between gap-2">
-                <a className="underline" href={s.url || "#"} target="_blank" rel="noreferrer">{t(lang, `p_${s.platform}`)} @{s.handle}</a>
+                {s.handle ? <a className="underline" href={s.url || "#"} target="_blank" rel="noreferrer">{t(lang, `p_${s.platform}`)} @{s.handle}</a> : <span>{t(lang, `p_${s.platform}`)}</span>}
                 <span dir="ltr">{fmt(s.followers)}</span>
               </li>
             ))}
@@ -87,24 +88,16 @@ export function BloggerDetail({ b, lang }: { b: BloggerFull; lang: Lang }) {
           <p className="text-sm">{t(lang, "avgViews")}: <span dir="ltr">{fmt(b.avg_views)}</span></p>
           <p className="text-sm">{t(lang, "engagement")}: <span dir="ltr">{b.engagement_rate ?? "—"}</span></p>
           <ul className="mt-2 space-y-1 text-xs">
-            {b.portfolio_links.map((l) => <li key={l}><a className="break-all underline" href={l} target="_blank" rel="noreferrer">{l}</a></li>)}
+            {(b.portfolio_links ?? []).map((l) => <li key={l}><a className="break-all underline" href={l} target="_blank" rel="noreferrer">{l}</a></li>)}
           </ul>
-        </div>
-        <div className="card">
-          <h3 className="mb-2 text-sm font-medium">{t(lang, "sec_services")}</h3>
-          <ul className="space-y-1 text-sm">
-            {b.blogger_services.map((s) => (
-              <li key={s.service} className="flex justify-between"><span>{t(lang, `s_${s.service}`)}</span><span dir="ltr">{Number(s.price_kwd).toFixed(3)} KD</span></li>
-            ))}
-          </ul>
-          <div className="mt-3 flex flex-wrap gap-1 text-xs">
-            {b.accepts_paid && <span className="chip">{t(lang, "acceptsPaid")}</span>}
-            {b.accepts_gifts && <span className="chip">{t(lang, "acceptsGifts")}</span>}
-          </div>
         </div>
       </div>
     </div>
   );
 }
 
-export const BLOGGER_SELECT = "*, blogger_socials(platform, handle, url, followers), blogger_services(service, price_kwd)";
+/** What businesses and visitors may see: no handles, links, bio or birth date (the database refuses those columns to them). */
+export const BLOGGER_SELECT =
+  "user_id, display_name, avatar_url, age, gender, nationality, country, area, niches, accepts_paid, accepts_gifts, avg_views, engagement_rate, blogger_socials(platform, followers)";
+/** Everything, including contact details. Read only with the server key: the influencer's own page and the admin portal. */
+export const BLOGGER_SELECT_FULL = "*, blogger_socials(platform, handle, url, followers)";

@@ -46,7 +46,11 @@ export default function InfluencerCard({ b, L, action, selected = false }: { b: 
         <ul className="space-y-1">
           {b.blogger_socials.map((s) => (
             <li key={s.platform} className="flex justify-between gap-2">
-              <a href={s.url || "#"} target="_blank" rel="noreferrer" className="truncate hover:underline">{L[`p_${s.platform}`]} <span dir="ltr" className="text-ink/50">@{s.handle}</span></a>
+              {s.handle ? (
+                <a href={s.url || "#"} target="_blank" rel="noreferrer" className="truncate hover:underline">{L[`p_${s.platform}`]} <span dir="ltr" className="text-ink/50">@{s.handle}</span></a>
+              ) : (
+                <span className="truncate">{L[`p_${s.platform}`]}</span>
+              )}
               <span dir="ltr" className="font-medium">{s.followers ? compact(s.followers) : "—"}</span>
             </li>
           ))}

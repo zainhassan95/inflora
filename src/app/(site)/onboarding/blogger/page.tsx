@@ -1,7 +1,8 @@
+import { getAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { requireMe } from "@/lib/auth";
 import { getT, NICHES, PLATFORMS } from "@/lib/i18n";
-import { BLOGGER_SELECT, type BloggerFull } from "@/components/BloggerCard";
+import { BLOGGER_SELECT_FULL, type BloggerFull } from "@/components/BloggerCard";
 import SubmitButton from "@/components/SubmitButton";
 import { saveBlogger } from "./actions";
 
@@ -10,7 +11,7 @@ export default async function BloggerOnboarding({ searchParams }: { searchParams
   if (profile.role !== "blogger") redirect("/dashboard");
   const { t } = await getT();
   const sp = await searchParams;
-  const { data } = await supabase.from("blogger_profiles").select(BLOGGER_SELECT).eq("user_id", user.id).maybeSingle();
+  const { data } = await (getAdminClient() ?? supabase).from("blogger_profiles").select(BLOGGER_SELECT_FULL).eq("user_id", user.id).maybeSingle();
   const b = data as BloggerFull | null;
   const social = (p: string) => b?.blogger_socials.find((s) => s.platform === p);
   const canSubmit = profile.status === "incomplete" || profile.status === "rejected";
@@ -70,7 +71,7 @@ export default async function BloggerOnboarding({ searchParams }: { searchParams
           <div><label className="label">{t("avgViews")}</label><input className="input" dir="ltr" type="number" min={0} name="avg_views" defaultValue={b?.avg_views ?? ""} /></div>
           <div><label className="label">{t("engagement")}</label><input className="input" dir="ltr" type="number" step="0.01" min={0} max={100} name="engagement_rate" defaultValue={b?.engagement_rate ?? ""} /></div>
         </div>
-        <div><label className="label">{t("portfolio")}</label><textarea className="input" dir="ltr" rows={3} name="portfolio_links" defaultValue={b?.portfolio_links.join("\n") ?? ""} /></div>
+        <div><label className="label">{t("portfolio")}</label><textarea className="input" dir="ltr" rows={3} name="portfolio_links" defaultValue={(b?.portfolio_links ?? []).join("\n") ?? ""} /></div>
       </section>
 
       <section className="card">
