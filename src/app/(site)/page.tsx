@@ -4,6 +4,7 @@ import { getT, NICHES } from "@/lib/i18n";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { getHomeContent } from "@/lib/home-content";
 import Icon from "@/components/Icon";
+import SocialIcon from "@/components/SocialIcon";
 
 function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return <p className={`eyebrow ${light ? "text-sand/70" : "text-ink/50"}`}>{children}</p>;
@@ -28,10 +29,33 @@ async function influencerCounts(): Promise<Record<string, number>> {
   return out;
 }
 
+type Featured = { id: string; name: string; avatar: string; niches: string[]; followers: number; platform: string };
+
+/** Approved influencers with a photo, for the home page cards: photo, display name, interests and followers only. */
+async function featuredInfluencers(): Promise<Featured[]> {
+  const admin = getAdminClient();
+  if (!admin) return [];
+  const { data } = await admin.from("blogger_profiles")
+    .select("user_id, display_name, avatar_url, niches, profiles!inner(status, created_at), blogger_socials(platform, followers)")
+    .eq("profiles.status", "approved").not("avatar_url", "is", null).limit(200);
+  const joined = (r: { profiles: unknown }) => (r.profiles as { created_at: string } | null)?.created_at ?? "";
+  // Newest approved influencers first.
+  return [...(data ?? [])].sort((a, b) => joined(b).localeCompare(joined(a))).slice(0, 8).map((r) => {
+    const socials = (r.blogger_socials as { platform: string; followers: number }[]) ?? [];
+    const top = [...socials].sort((a, b) => (b.followers || 0) - (a.followers || 0))[0];
+    return { id: r.user_id, name: r.display_name, avatar: r.avatar_url as string, niches: (r.niches as string[]) ?? [],
+      followers: socials.reduce((a, x) => a + (x.followers || 0), 0), platform: top?.platform ?? "instagram" };
+  });
+}
+
+const followersText = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M` : n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K` : String(n));
+
 export default async function Home() {
   const { lang, t } = await getT();
   const c = getHomeContent(lang);
   const counts = await influencerCounts();
+  const people = await featuredInfluencers();
+  const fillers = FEATURED.slice(0, Math.max(0, 4 - people.length));
   const num = (n: number) => (lang === "ar" ? n.toLocaleString("ar-EG") : String(n));
 
   return (
@@ -60,7 +84,23 @@ export default async function Home() {
           </div>
 
           <div className="mx-auto mt-12 grid max-w-6xl grid-cols-2 gap-3 md:grid-cols-4">
-            {FEATURED.map((n, i) => (
+            {people.map((f) => (
+              <Link key={f.id} href="/signup?role=business" className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-ink-soft text-start" data-testid="influencer-card">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={f.avatar} alt={f.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                {f.followers > 0 && (
+                  <span className="absolute start-3 top-3 flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-xs text-white backdrop-blur" dir="ltr">
+                    <SocialIcon name={`social_${f.platform}`} />{followersText(f.followers)}
+                  </span>
+                )}
+                <span className="absolute inset-x-3 bottom-3 text-white">
+                  <span className="block truncate text-base font-semibold">{f.name}</span>
+                  <span className="block truncate text-xs text-white/75">{f.niches.slice(0, 3).map((n) => t(`n_${n}`)).join(" · ")}</span>
+                </span>
+              </Link>
+            ))}
+            {fillers.map((n, i) => (
               <Link key={n} href={`/signup?role=business&interest=${n}`} className={`group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl p-4 text-start transition hover:-translate-y-1 ${TONES[i]}`}>
                 <span className="w-fit rounded-full bg-black/25 px-2.5 py-1 text-xs text-white backdrop-blur">
                   {counts[n] ? `${num(counts[n])} ${lang === "ar" ? "بلوقر" : counts[n] === 1 ? "influencer" : "influencers"}` : lang === "ar" ? "جديد" : "New"}
