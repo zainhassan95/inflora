@@ -22,7 +22,14 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims?.sub;
   const path = request.nextUrl.pathname;
-  const protectedPaths = ["/dashboard", "/onboarding", "/admin", "/bloggers", "/campaigns", "/notifications", "/analytics"];
+  // The back office has its own sign-in page.
+  if (!user && path.startsWith("/admin") && path !== "/admin/login") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/admin/login";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+  const protectedPaths = ["/dashboard", "/onboarding", "/bloggers", "/campaigns", "/notifications", "/analytics"];
   if (!user && protectedPaths.some((p) => path.startsWith(p))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";

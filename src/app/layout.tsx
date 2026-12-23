@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import AnnouncementBar from "@/components/AnnouncementBar";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import { getLang } from "@/lib/i18n";
 
 export const metadata: Metadata = {
@@ -23,12 +20,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@400;500;600&display=swap"
         />
       </head>
-      <body className="flex min-h-screen flex-col bg-cream text-ink antialiased">
-        <AnnouncementBar />
-        <Header />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-        <Footer />
-      </body>
+      <body className="min-h-screen bg-cream text-ink antialiased">{children}</body>
     </html>
   );
 }

@@ -2,10 +2,14 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 /** Settings the admin can edit from /admin/settings. */
-export const SOCIAL_KEYS = ["social_instagram", "social_tiktok", "social_snapchat", "social_x", "social_youtube", "social_linkedin"] as const;
+export const SOCIAL_KEYS = ["social_facebook", "social_instagram", "social_tiktok", "social_snapchat", "social_x", "social_youtube", "social_linkedin"] as const;
 export const CONTACT_KEYS = ["contact_whatsapp", "contact_phone", "contact_email"] as const;
 export const ANNOUNCE_KEYS = ["announcement_ar", "announcement_en", "announcement_link"] as const;
-export const SETTING_KEYS = [...SOCIAL_KEYS, ...CONTACT_KEYS, ...ANNOUNCE_KEYS];
+/** Public tracking IDs: they end up in the page anyway (pixels), so they live with the public settings. */
+export const PIXEL_KEYS = ["pixel_meta", "pixel_tiktok", "pixel_snapchat", "ga4_id", "gtm_id", "gads_id"] as const;
+/** Private API tokens: stored in secret_settings (super admin only) and used only on the server. */
+export const TOKEN_KEYS = ["token_meta_capi", "token_tiktok_events", "token_snapchat_capi", "ga4_api_secret"] as const;
+export const SETTING_KEYS = [...SOCIAL_KEYS, ...CONTACT_KEYS, ...ANNOUNCE_KEYS, ...PIXEL_KEYS];
 
 export type Settings = Record<string, string>;
 
@@ -23,7 +27,7 @@ export function socialUrl(key: string, v: string) {
   const h = s.replace(/^@/, "");
   const base: Record<string, string> = {
     social_instagram: "https://instagram.com/", social_tiktok: "https://www.tiktok.com/@", social_snapchat: "https://www.snapchat.com/add/",
-    social_x: "https://x.com/", social_youtube: "https://www.youtube.com/@", social_linkedin: "https://www.linkedin.com/company/",
+    social_facebook: "https://www.facebook.com/", social_x: "https://x.com/", social_youtube: "https://www.youtube.com/@", social_linkedin: "https://www.linkedin.com/company/",
   };
   return (base[key] ?? "https://") + h;
 }

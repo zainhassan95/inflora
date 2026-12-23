@@ -15,3 +15,9 @@ export async function logout() {
   await supabase.auth.signOut();
   redirect("/");
 }
+
+export async function adminLogout() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/admin/login");
+}

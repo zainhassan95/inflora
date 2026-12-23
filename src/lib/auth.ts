@@ -6,6 +6,7 @@ export type Profile = {
   id: string;
   role: "blogger" | "business" | "admin";
   is_admin: boolean;
+  staff_level: "super" | "staff" | null;
   full_name: string | null;
   email: string | null;
   phone: string | null;
@@ -33,11 +34,21 @@ export async function requireMe() {
   return me as { supabase: typeof me.supabase; user: NonNullable<typeof me.user>; profile: Profile };
 }
 
+/** Back-office pages: anyone who isn't signed-in staff goes to the separate admin sign-in. */
 export async function requireAdmin() {
-  const me = await requireMe();
-  if (!isAdmin(me.profile)) redirect("/dashboard");
+  const me = await getMe();
+  if (!me.user || !me.profile || !isAdmin(me.profile)) redirect("/admin/login");
+  return me as { supabase: typeof me.supabase; user: NonNullable<typeof me.user>; profile: Profile };
+}
+
+/** Staff management, site settings, tracking and the database: super admins only. */
+export async function requireSuper() {
+  const me = await requireAdmin();
+  if (me.profile.staff_level !== "super") redirect("/admin?error=super");
   return me;
 }
+
+export const isSuper = (p: Pick<Profile, "staff_level"> | null | undefined) => p?.staff_level === "super";
 
 /** Upload a file from a form into the public media bucket under the user's folder. */
 export async function uploadMedia(
