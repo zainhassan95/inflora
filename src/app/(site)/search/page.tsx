@@ -85,7 +85,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           {rows.map((b) => {
             const total = b.blogger_socials.reduce((s, x) => s + (x.followers || 0), 0);
             return (
-              <div key={b.user_id} className="group overflow-hidden rounded-2xl border border-ink/10 bg-white" data-testid="result-card">
+              <div key={b.user_id} className="group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white" data-testid="result-card">
                 <div className="relative aspect-[4/5] bg-stone">
                   {b.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -100,11 +100,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                     {b.area && <div className="truncate text-xs text-white/75">{b.area}</div>}
                   </div>
                 </div>
-                <div className="space-y-3 p-3">
+                <div className="flex flex-1 flex-col gap-3 p-3">
                   <div className="flex flex-wrap gap-1">
                     {b.niches.slice(0, 3).map((n) => <span key={n} className="rounded-full bg-stone px-2 py-0.5 text-[11px]">{t(`n_${n}`)}</span>)}
                   </div>
-                  <div className="flex flex-wrap gap-3 text-xs text-ink/70" dir="ltr">
+                  <div className="mt-auto flex flex-wrap gap-3 text-xs text-ink/70" dir="ltr">
                     {b.blogger_socials.map((s) => (
                       <span key={s.platform} className="flex items-center gap-1" title={t(`p_${s.platform}`)}><SocialIcon name={`social_${s.platform}`} />{s.followers ? compact(s.followers) : "—"}</span>
                     ))}
