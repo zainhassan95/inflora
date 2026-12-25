@@ -4,9 +4,9 @@ import { getLang } from "@/lib/i18n";
 import { portalText } from "@/lib/portal-text";
 import SubmitButton from "@/components/SubmitButton";
 import AdminNotice from "../AdminNotice";
-import { addStaff, removeStaff, setStaffLevel } from "../portal-actions";
+import { addStaff, removeStaff, resendInvite, setStaffLevel } from "../portal-actions";
 
-export default async function StaffPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; added?: string }> }) {
+export default async function StaffPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; added?: string; resent?: string }> }) {
   const { supabase, user } = await requireSuper();
   const lang = await getLang();
   const p = portalText(lang);
@@ -17,7 +17,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3"><div><h1 className="h1 mb-1">{p("staffTitle")}</h1><p className="max-w-3xl text-sm text-ink/60">{p("staffSub")}</p></div><a href="#add-admin" className="btn shrink-0" data-testid="jump-add-admin">+ {p("addStaff")}</a></div>
-      <AdminNotice saved={sp.saved || sp.added} error={sp.error} savedText={sp.added ? p("staffAdded") : p("savedMsg")} />
+      <AdminNotice saved={sp.saved || sp.added || sp.resent} error={sp.error} savedText={sp.added ? p("staffAdded") : sp.resent ? p("inviteResent") : p("savedMsg")} />
 
       <section className="card overflow-x-auto p-0">
         <table className="w-full text-sm" data-testid="staff-table">
@@ -35,6 +35,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                       <form action={setStaffLevel.bind(null, s.id, s.staff_level === "super" ? "staff" : "super")}>
                         <SubmitButton className="btn-outline px-3 py-1 text-xs">{s.staff_level === "super" ? p("makeStaff") : p("makeSuper")}</SubmitButton>
                       </form>
+                      <form action={resendInvite.bind(null, s.id)}><button className="text-xs text-ink/60 underline" data-testid={`resend-${s.email}`}>{p("resendInvite")}</button></form>
                       <form action={removeStaff.bind(null, s.id)}>
                         <SubmitButton className="btn-outline border-red-200 px-3 py-1 text-xs text-red-700" data-testid="remove-staff">{p("remove")}</SubmitButton>
                       </form>
@@ -53,11 +54,10 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
           <div><label className="label">{p("fullName")} *</label><input name="full_name" className="input" required /></div>
           <div><label className="label">{p("phone")}</label><input name="phone" dir="ltr" className="input" placeholder="+965" /></div>
           <div><label className="label">{p("email")} *</label><input name="email" type="email" dir="ltr" className="input" required autoComplete="off" /></div>
-          <div><label className="label">{p("password")} *</label><input name="password" type="text" dir="ltr" className="input" required minLength={8} autoComplete="new-password" placeholder={p("minPassword")} /></div>
           <div><label className="label">{p("level")}</label>
             <select name="level" className="input"><option value="staff">{p("staffLevel")}</option><option value="super">{p("super")}</option></select></div>
         </div>
-        <p className="text-xs text-ink/55">{p("loginLink")}: <span dir="ltr" className="font-medium">{host}/admin/login</span></p>
+        <p className="rounded-xl bg-stone/60 px-3 py-2 text-xs text-ink/70">✉️ {p("inviteHint")} <span dir="ltr" className="font-medium">{host}/admin/login</span></p>
         <SubmitButton data-testid="add-staff">{p("addStaff")}</SubmitButton>
       </form>
     </div>

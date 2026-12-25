@@ -22,9 +22,9 @@ T = {
     ar_h="رابط الدخول إلى حسابك", ar_p="اضغط الزر لتسجيل الدخول إلى إنفلورا. الرابط صالح لمرة واحدة فقط.", ar_b="تسجيل الدخول",
     en_h="Your sign-in link", en_p="Press the button to sign in to Inflora. The link works once.", en_b="Sign in"),
   "invite": dict(
-    subject="دعوة للانضمام إلى إنفلورا · You're invited to Inflora",
-    ar_h="تمت دعوتك إلى إنفلورا", ar_p="تمت دعوتك لإنشاء حساب في إنفلورا. اضغط الزر لقبول الدعوة.", ar_b="قبول الدعوة",
-    en_h="You're invited to Inflora", en_p="You've been invited to create an Inflora account. Press the button to accept.", en_b="Accept invitation"),
+    subject="تمت إضافتك كمشرف في إنفلورا · You've been added as an Inflora admin",
+    ar_h="أهلاً بك في فريق إنفلورا", ar_p="تمت إضافتك كمشرف في لوحة إدارة إنفلورا. اضغط الزر لاختيار كلمة المرور الخاصة بك، وبعدها تقدر تدخل لوحة الإدارة.", ar_b="اختر كلمة المرور",
+    en_h="Welcome to the Inflora team", en_p="You've been added as an admin on the Inflora admin portal. Press the button to choose your own password, then you can sign in to the portal.", en_b="Choose your password"),
 }
 
 # Links go to /auth/confirm with a token hash, which works in any browser or device.

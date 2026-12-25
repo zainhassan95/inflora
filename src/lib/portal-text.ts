@@ -18,7 +18,7 @@ const ar = {
   // staff
   staffTitle: "المشرفون", staffSub: "أضف مشرفين يدخلون لوحة الإدارة. المشرف يراجع الحسابات ويدير البلوقرز والبراندات والحملات، والمشرف العام فقط يدير المشرفين والإعدادات والتتبع وقاعدة البيانات.",
   addStaff: "إضافة مشرف", level: "الصلاحية", name: "الاسم", joined: "تاريخ الإضافة", actions: "إجراءات", you: "أنت", remove: "إزالة",
-  removeConfirm: "إزالة هذا المشرف؟", makeSuper: "جعله مشرفاً عاماً", makeStaff: "جعله مشرفاً عادياً", staffAdded: "تمت إضافة المشرف. يمكنه الدخول الآن من صفحة دخول لوحة الإدارة.",
+  removeConfirm: "إزالة هذا المشرف؟", makeSuper: "جعله مشرفاً عاماً", makeStaff: "جعله مشرفاً عادياً", staffAdded: "تمت إضافة المشرف وأرسلنا له بريداً ليختار كلمة المرور الخاصة به.", inviteResent: "أرسلنا رابط اختيار كلمة المرور مرة أخرى.", resendInvite: "إعادة إرسال رابط كلمة المرور", inviteHint: "سيصله بريد من إنفلورا فيه زر لاختيار كلمة المرور الخاصة به، ثم يدخل من:",
   loginLink: "رابط الدخول",
   // database
   dbTitle: "قاعدة البيانات", dbSub: "تصفّح جداول Inflora وحمّل أي جدول كملف CSV يفتح في Excel.", rows: "صف", exportCsv: "تحميل CSV",
@@ -51,7 +51,7 @@ const en: Record<Keys, string> = {
   area: "Area", interests: "Interests", create: "Create account", created: "Account created.", minPassword: "Password must be at least 8 characters",
   staffTitle: "Admins", staffSub: "Add admins who can sign in to the admin portal. Admins review accounts and manage influencers, brands and campaigns; only super admins manage admins, settings, tracking and the database.",
   addStaff: "Add admin", level: "Access", name: "Name", joined: "Added", actions: "Actions", you: "You", remove: "Remove",
-  removeConfirm: "Remove this admin?", makeSuper: "Make super admin", makeStaff: "Make regular admin", staffAdded: "Admin added. They can sign in now from the admin sign-in page.",
+  removeConfirm: "Remove this admin?", makeSuper: "Make super admin", makeStaff: "Make regular admin", staffAdded: "Admin added. We emailed them a link to choose their own password.", inviteResent: "We sent the password link again.", resendInvite: "Resend password link", inviteHint: "They'll get an email from Inflora with a button to choose their own password, then sign in at:",
   loginLink: "Sign-in link",
   dbTitle: "Database", dbSub: "Browse Inflora's tables and download any table as a CSV file that opens in Excel.", rows: "rows", exportCsv: "Download CSV",
   openSupabase: "Open the full Supabase dashboard", showing: "Showing the first {n} rows", table: "Table", empty: "This table is empty.",

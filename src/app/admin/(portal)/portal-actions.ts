@@ -51,22 +51,37 @@ export async function createAccount(formData: FormData) {
 export async function addStaff(formData: FormData) {
   const { supabase, user } = await requireSuper();
   const path = "/admin/staff";
-  const email = str(formData, "email").toLowerCase(), password = String(formData.get("password") ?? "");
+  const email = str(formData, "email").toLowerCase();
   const level = str(formData, "level") === "super" ? "super" : "staff";
-  if (!str(formData, "full_name")) go(path, "Enter the staff member's name.");
+  if (!str(formData, "full_name")) go(path, "Enter the admin's name.");
   if (!email.includes("@")) go(path, "Enter a valid email.");
-  if (password.length < 8) go(path, "Password must be at least 8 characters.");
   const admin = getAdminClient();
-  if (!admin) go(path, "Adding staff needs the server key (SUPABASE_SERVICE_ROLE_KEY).");
-  const { data, error } = await admin!.auth.admin.createUser({
-    email, password, email_confirm: true,
-    user_metadata: { full_name: str(formData, "full_name"), phone: str(formData, "phone") },
-    app_metadata: { staff: level },
+  if (!admin) go(path, "Adding admins needs the server key (SUPABASE_SERVICE_ROLE_KEY).");
+  // Invite by email: they get a link to choose their own password (the "invite" email template).
+  const { data, error } = await admin!.auth.admin.inviteUserByEmail(email, {
+    data: { full_name: str(formData, "full_name"), phone: str(formData, "phone") },
   });
-  if (error || !data.user) return go(path, authError(error?.message ?? "Could not add the staff member."));
-  await log(supabase, user.id, "add_staff", "profile", data.user.id, { email, level });
+  if (error || !data.user) return go(path, authError(error?.message ?? "Could not invite the admin."));
+  // Admin access is set on the server only (app_metadata); a database trigger turns it into staff access.
+  const { error: e2 } = await admin!.auth.admin.updateUserById(data.user.id, { app_metadata: { staff: level } });
+  if (e2) {
+    await admin!.auth.admin.deleteUser(data.user.id);
+    return go(path, e2.message);
+  }
+  await log(supabase, user.id, "add_staff", "profile", data.user.id, { email, level, invited: true });
   revalidatePath("/admin/staff");
   redirect("/admin/staff?added=1");
+}
+
+/** Sends the set-your-password email again (e.g. the first one expired or went to spam). */
+export async function resendInvite(id: string) {
+  const { supabase, user } = await requireSuper();
+  const { data: p } = await supabase.from("profiles").select("email").eq("id", id).single();
+  if (!p?.email) go("/admin/staff", "Not found.");
+  const { error } = await supabase.auth.resetPasswordForEmail(p!.email!);
+  if (error) go("/admin/staff", /rate|seconds/i.test(error.message) ? "Please wait a minute before sending again." : error.message);
+  await log(supabase, user.id, "resend_invite", "profile", id, { email: p!.email });
+  redirect("/admin/staff?resent=1");
 }
 
 export async function setStaffLevel(id: string, level: "super" | "staff") {
