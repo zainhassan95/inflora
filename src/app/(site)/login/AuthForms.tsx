@@ -11,6 +11,7 @@ export function LoginForm({ t }: { t: T }) {
     <form action={action} className="space-y-4">
       <div><label className="label">{t.email}</label><input className="input" name="email" type="email" required dir="ltr" /></div>
       <div><label className="label">{t.password}</label><input className="input" name="password" type="password" required dir="ltr" /></div>
+      <p className="-mt-2 text-end text-xs"><Link className="text-ink/60 underline" href="/forgot-password">{t.forgot}</Link></p>
       {state?.error && <p className="text-sm text-red-700">{state.error}</p>}
       <button className="btn w-full" disabled={pending}>{t.login}</button>
       <p className="text-center text-sm text-black/60">{t.noAccount} <Link className="underline" href="/signup">{t.signup}</Link></p>

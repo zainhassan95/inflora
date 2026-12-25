@@ -2,8 +2,8 @@
 import { useState } from "react";
 
 /** Shows the fields for the chosen account type. */
-export default function AccountTypeFields({ t, niches }: { t: Record<string, string>; niches: { key: string; label: string }[] }) {
-  const [role, setRole] = useState("blogger");
+export default function AccountTypeFields({ t, niches, initialRole = "blogger" }: { t: Record<string, string>; niches: { key: string; label: string }[]; initialRole?: string }) {
+  const [role, setRole] = useState(initialRole);
   return (
     <>
       <div className="flex gap-2">

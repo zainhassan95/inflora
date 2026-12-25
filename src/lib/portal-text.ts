@@ -1,7 +1,7 @@
 /** Texts for the back office (Arabic and English). */
 const ar = {
   portal: "لوحة الإدارة", signInTitle: "دخول لوحة الإدارة", signInSub: "للمالك وفريق العمل فقط", email: "البريد الإلكتروني", password: "كلمة المرور",
-  signIn: "دخول", noAccess: "هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.", wrong: "البريد أو كلمة المرور غير صحيحة.", backToSite: "العودة للموقع",
+  signIn: "دخول", forgot: "نسيت كلمة المرور؟", noAccess: "هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.", wrong: "البريد أو كلمة المرور غير صحيحة.", backToSite: "العودة للموقع",
   dashboard: "الرئيسية", review: "مراجعة الحسابات", influencers: "البلوقرز", businesses: "أصحاب البراندات", campaigns: "الحملات", analytics: "التحليلات",
   staff: "فريق العمل", database: "قاعدة البيانات", tracking: "السوشيال والتتبع", settings: "إعدادات الموقع", log: "سجل النشاط", notifications: "الإشعارات",
   search: "ابحث عن حساب أو براند أو حملة…", viewSite: "عرض الموقع", signOut: "تسجيل الخروج", super: "المالك (صلاحيات كاملة)", staffLevel: "موظف",
@@ -37,7 +37,7 @@ const ar = {
 type Keys = keyof typeof ar;
 const en: Record<Keys, string> = {
   portal: "Admin portal", signInTitle: "Admin sign-in", signInSub: "For the owner and staff only", email: "Email", password: "Password",
-  signIn: "Sign in", noAccess: "This account doesn't have access to the admin portal.", wrong: "Wrong email or password.", backToSite: "Back to the website",
+  signIn: "Sign in", forgot: "Forgot password?", noAccess: "This account doesn't have access to the admin portal.", wrong: "Wrong email or password.", backToSite: "Back to the website",
   dashboard: "Dashboard", review: "Account review", influencers: "Influencers", businesses: "Brand owners", campaigns: "Campaigns", analytics: "Analytics",
   staff: "Staff", database: "Database", tracking: "Social & tracking", settings: "Site settings", log: "Activity log", notifications: "Notifications",
   search: "Search accounts, brands or campaigns…", viewSite: "View website", signOut: "Sign out", super: "Owner (full access)", staffLevel: "Staff",

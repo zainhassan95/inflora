@@ -12,7 +12,7 @@ export default async function AdminLogin() {
   if (isAdmin(profile)) redirect("/admin");
   const lang = await getLang();
   const p = portalText(lang);
-  const t = Object.fromEntries((["email", "password", "signIn", "wrong", "noAccess"] as const).map((k) => [k, p(k)]));
+  const t = Object.fromEntries((["email", "password", "signIn", "wrong", "noAccess", "forgot"] as const).map((k) => [k, p(k)]));
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="hidden flex-col justify-between bg-ink p-12 text-sand lg:flex">

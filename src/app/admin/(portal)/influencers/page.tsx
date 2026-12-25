@@ -1,13 +1,15 @@
 import { getAdminClient } from "@/lib/supabase/admin";
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, isSuper } from "@/lib/auth";
+import DeleteAccountButton from "../DeleteAccountButton";
+import AdminNotice from "../AdminNotice";
 import { getT, NICHES, PLATFORMS, SERVICES } from "@/lib/i18n";
 import { BLOGGER_SELECT_FULL, type BloggerFull } from "@/components/BloggerCard";
 import InfluencerCard, { influencerLabels } from "@/components/InfluencerCard";
 import { StatusBadge } from "@/components/StatusBanner";
 
-export default async function AdminInfluencers({ searchParams }: { searchParams: Promise<{ status?: string; niche?: string; q?: string }> }) {
-  const { supabase } = await requireAdmin();
+export default async function AdminInfluencers({ searchParams }: { searchParams: Promise<{ status?: string; niche?: string; q?: string; saved?: string; error?: string }> }) {
+  const { supabase, profile: me } = await requireAdmin();
   const { t, lang } = await getT();
   const sp = await searchParams;
   const [{ data: people }, { data: bps }] = await Promise.all([
@@ -25,7 +27,11 @@ export default async function AdminInfluencers({ searchParams }: { searchParams:
 
   return (
     <div className="space-y-6">
-      <h1 className="h1">{t("adm_influencers")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="h1">{t("adm_influencers")}</h1>
+        <Link href="/admin/accounts/new?role=blogger" className="btn" data-testid="add-influencer">{lang === "ar" ? "+ إضافة بلوقر" : "+ Add influencer"}</Link>
+      </div>
+      <AdminNotice saved={sp.saved} error={sp.error} savedText={t("adm_saved")} />
       <div className="flex flex-wrap gap-2 text-sm">
         <span className="chip bg-white">{t("adm_total")}: <b className="ms-1" data-testid="inf-total">{people?.length ?? 0}</b></span>
         {["approved", "pending", "incomplete", "rejected", "suspended"].map((s) => count(s) > 0 && <span key={s} className="chip bg-white">{t(`st_${s}`)}: <b className="ms-1">{count(s)}</b></span>)}
@@ -48,7 +54,7 @@ export default async function AdminInfluencers({ searchParams }: { searchParams:
           <div key={p.id} className="flex flex-col gap-1" data-testid={`inf-${p.id}`}>
             <div className="flex items-center justify-between gap-2 px-1 text-xs text-ink/60">
               <span className="truncate" dir="ltr">{p.email}{p.phone ? ` · ${p.phone}` : ""}</span>
-              <span className="flex shrink-0 items-center gap-2"><span>{date(p.created_at)}</span><StatusBadge status={p.status} lang={lang} /></span>
+              <span className="flex shrink-0 items-center gap-2"><span>{date(p.created_at)}</span><StatusBadge status={p.status} lang={lang} />{isSuper(me) && <DeleteAccountButton id={p.id} name={b?.display_name || p.full_name || p.email || ""} label={lang === "ar" ? "حذف" : "Delete"} confirmText={lang === "ar" ? "حذف حساب {name} نهائياً؟ لا يمكن التراجع." : "Permanently delete {name}? This can't be undone."} />}</span>
             </div>
             {b ? (
               <InfluencerCard b={b} L={L} action={<Link href={`/admin/users/${p.id}`} className="btn-outline shrink-0 px-3 py-1 text-xs">{t("viewProfile")}</Link>} />

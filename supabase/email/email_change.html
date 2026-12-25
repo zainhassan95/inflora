@@ -6,14 +6,14 @@
 <tr><td dir="rtl" style="padding:8px 40px 28px;text-align:right;font-family:'Alexandria','Segoe UI',Tahoma,Arial,sans-serif;color:#1a2320">
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.4;font-weight:800">تأكيد البريد الإلكتروني الجديد</h1>
 <p style="margin:0 0 22px;font-size:15px;line-height:1.8;color:#4a524f">طلبت تغيير بريد حسابك إلى {{ .NewEmail }}. اضغط الزر للتأكيد.</p>
-<a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#1a2320;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:13px 28px;border-radius:999px">تأكيد التغيير</a>
+<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/dashboard" style="display:inline-block;background:#1a2320;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:13px 28px;border-radius:999px">تأكيد التغيير</a>
 </td></tr>
 <tr><td style="padding:0 40px"><div style="border-top:1px solid #e5e2dc"></div></td></tr>
 <tr><td style="height:20px"></td></tr>
 <tr><td dir="ltr" style="padding:8px 40px 28px;text-align:left;font-family:'Alexandria','Segoe UI',Tahoma,Arial,sans-serif;color:#1a2320">
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.4;font-weight:800">Confirm your new email</h1>
 <p style="margin:0 0 22px;font-size:15px;line-height:1.8;color:#4a524f">You asked to change your account email to {{ .NewEmail }}. Press the button to confirm.</p>
-<a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#1a2320;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:13px 28px;border-radius:999px">Confirm change</a>
+<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/dashboard" style="display:inline-block;background:#1a2320;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:13px 28px;border-radius:999px">Confirm change</a>
 </td></tr>
 <tr><td style="padding:0 40px 32px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:12px;line-height:1.8;color:#8a8f8c;text-align:center">
 <p style="margin:0" dir="rtl">إذا لم تطلب هذا البريد، تجاهله بأمان.</p>

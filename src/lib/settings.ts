@@ -1,5 +1,6 @@
 import { cache } from "react";
-import { createClient } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+import { createClient as createAnon } from "@supabase/supabase-js";
 
 /** Settings the admin can edit from /admin/settings. */
 export const SOCIAL_KEYS = ["social_facebook", "social_instagram", "social_tiktok", "social_snapchat", "social_x", "social_threads", "social_youtube", "social_linkedin"] as const;
@@ -13,11 +14,17 @@ export const SETTING_KEYS = [...SOCIAL_KEYS, ...CONTACT_KEYS, ...ANNOUNCE_KEYS, 
 
 export type Settings = Record<string, string>;
 
-export const getSettings = cache(async (): Promise<Settings> => {
-  const supabase = await createClient();
+/** Tag to pass to revalidateTag after saving settings. */
+export const SETTINGS_TAG = "site-settings";
+
+/** Public settings are the same for everyone, so they're cached (and refreshed on save) instead of read on every page. */
+const loadSettings = unstable_cache(async (): Promise<Settings> => {
+  const supabase = createAnon(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
   const { data } = await supabase.from("site_settings").select("key, value");
   return Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
-});
+}, ["site-settings"], { tags: [SETTINGS_TAG], revalidate: 600 });
+
+export const getSettings = cache(loadSettings);
 
 /** Turn what the admin typed (a handle or a full link) into a link. */
 export function socialUrl(key: string, v: string) {

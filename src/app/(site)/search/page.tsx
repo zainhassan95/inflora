@@ -41,7 +41,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="space-y-8">
-      <div className="dots full-bleed -mt-8 bg-ink px-4 pb-10 pt-12 text-sand">
+      <div className="hero-gradient full-bleed -mt-8 bg-ink px-4 pb-10 pt-12 text-sand">
         <div className="mx-auto max-w-6xl">
           <h1 className="font-serif text-4xl text-cream md:text-5xl">{ar ? "ابحث عن البلوقرز" : "Find influencers"}</h1>
           <p className="mt-2 text-sand/75">{ar ? "بلوقرز معتمدون من فريق Inflora. اختر من يناسب براندك، وأرسل الدعوات من خلال المنصة." : "Influencers approved by the Inflora team. Pick who fits your brand and invite them through the platform."}</p>

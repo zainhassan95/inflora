@@ -4,10 +4,12 @@ import { getT } from "@/lib/i18n";
 import { Avatar } from "@/components/BloggerCard";
 import { StatusBadge } from "@/components/StatusBanner";
 import AdminNotice from "../AdminNotice";
+import DeleteAccountButton from "../DeleteAccountButton";
+import { isSuper } from "@/lib/auth";
 
 /** Every business (customer) with contact details, brands and campaign activity. */
-export default async function AdminBusinesses({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; saved?: string }> }) {
-  const { supabase } = await requireAdmin();
+export default async function AdminBusinesses({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; saved?: string; error?: string }> }) {
+  const { supabase, profile: me } = await requireAdmin();
   const { t, lang } = await getT();
   const sp = await searchParams;
   const [{ data: people }, { data: brands }, { data: camps }] = await Promise.all([
@@ -27,8 +29,11 @@ export default async function AdminBusinesses({ searchParams }: { searchParams: 
 
   return (
     <div className="space-y-6">
-      <h1 className="h1">{t("an_businesses")}</h1>
-      <AdminNotice saved={sp.saved} savedText={t("adm_saved")} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="h1">{t("an_businesses")}</h1>
+        <Link href="/admin/accounts/new?role=business" className="btn" data-testid="add-owner">{lang === "ar" ? "+ إضافة صاحب براند" : "+ Add owner"}</Link>
+      </div>
+      <AdminNotice saved={sp.saved} error={sp.error} savedText={t("adm_saved")} />
       <form className="card grid gap-2 p-4 md:grid-cols-[1fr_200px_auto]">
         <input name="q" defaultValue={sp.q ?? ""} placeholder={t("adm_searchBiz")} className="input" />
         <select name="status" defaultValue={sp.status ?? ""} className="input">
@@ -41,7 +46,7 @@ export default async function AdminBusinesses({ searchParams }: { searchParams: 
       <div className="card overflow-x-auto p-0">
         <table className="w-full min-w-[820px] text-sm">
           <thead className="border-b border-ink/10 text-xs text-ink/55">
-            <tr>{["fullName", "adm_brands", "phone", "adm_status", "campaigns", "adm_invitesSent", "accepted", "an_spend", "adm_joined"].map((k) => <th key={k} className="px-3 py-3 text-start font-normal">{t(k)}</th>)}</tr>
+            <tr>{["fullName", "adm_brands", "phone", "adm_status", "campaigns", "adm_invitesSent", "accepted", "an_spend", "adm_joined"].map((k) => <th key={k} className="px-3 py-3 text-start font-normal">{t(k)}</th>)}{isSuper(me) && <th />}</tr>
           </thead>
           <tbody>
             {rows.map(({ p, bs, cs, sent, accepted, spend }) => (
@@ -60,6 +65,7 @@ export default async function AdminBusinesses({ searchParams }: { searchParams: 
                 <td className="px-3 py-3 tabular-nums">{accepted}</td>
                 <td className="px-3 py-3 tabular-nums" dir="ltr">{spend.toFixed(3)} KD</td>
                 <td className="px-3 py-3 text-xs text-ink/60">{new Date(p.created_at).toLocaleDateString(lang === "ar" ? "ar-KW" : "en-GB")}</td>
+                {isSuper(me) && <td className="px-3 py-3">{p.id !== me.id && <DeleteAccountButton id={p.id} name={p.full_name || p.email || ""} label={lang === "ar" ? "حذف" : "Delete"} confirmText={lang === "ar" ? "حذف حساب {name} نهائياً مع براندته وحملاته؟ لا يمكن التراجع." : "Permanently delete {name} with their brands and campaigns? This can't be undone."} />}</td>}
               </tr>
             ))}
           </tbody>

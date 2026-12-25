@@ -27,25 +27,36 @@ T = {
     en_h="You're invited to Inflora", en_p="You've been invited to create an Inflora account. Press the button to accept.", en_b="Accept invitation"),
 }
 
-def block(lang, h, p, b):
+# Links go to /auth/confirm with a token hash, which works in any browser or device.
+BASE = "{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}"
+LINKS = {
+  "confirmation": BASE + "&type=signup&next=/dashboard",
+  "recovery": BASE + "&type=recovery&next=/reset-password",
+  "email_change": BASE + "&type=email_change&next=/dashboard",
+  "magic_link": BASE + "&type=magiclink&next=/dashboard",
+  "invite": BASE + "&type=invite&next=/reset-password",
+}
+
+def block(lang, h, p, b, link):
     d, align = ("rtl", "right") if lang == "ar" else ("ltr", "left")
     font = "'Alexandria','Segoe UI',Tahoma,Arial,sans-serif"
     return f'''<tr><td dir="{d}" style="padding:8px 40px 28px;text-align:{align};font-family:{font};color:{INK}">
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.4;font-weight:800">{h}</h1>
 <p style="margin:0 0 22px;font-size:15px;line-height:1.8;color:#4a524f">{p}</p>
-<a href="{{{{ .ConfirmationURL }}}}" style="display:inline-block;background:{INK};color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:13px 28px;border-radius:999px">{b}</a>
+<a href="{link}" style="display:inline-block;background:{INK};color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:13px 28px;border-radius:999px">{b}</a>
 </td></tr>'''
 
-def page(t):
+def page(k, t):
+    link = LINKS[k]
     return f'''<!DOCTYPE html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inflora</title></head>
 <body style="margin:0;padding:0;background:{STONE}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{STONE};padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:20px;overflow:hidden">
 <tr><td align="center" style="padding:36px 40px 20px"><img src="{LOGO}" width="150" alt="Inflora" style="display:block;width:150px;height:auto;border:0"></td></tr>
-{block("ar", t["ar_h"], t["ar_p"], t["ar_b"])}
+{block("ar", t["ar_h"], t["ar_p"], t["ar_b"], link)}
 <tr><td style="padding:0 40px"><div style="border-top:1px solid #e5e2dc"></div></td></tr>
 <tr><td style="height:20px"></td></tr>
-{block("en", t["en_h"], t["en_p"], t["en_b"])}
+{block("en", t["en_h"], t["en_p"], t["en_b"], link)}
 <tr><td style="padding:0 40px 32px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:12px;line-height:1.8;color:#8a8f8c;text-align:center">
 <p style="margin:0" dir="rtl">إذا لم تطلب هذا البريد، تجاهله بأمان.</p>
 <p style="margin:0">If you didn't ask for this email, you can safely ignore it.</p>
@@ -55,7 +66,7 @@ def page(t):
 
 cfg = {}
 for k, t in T.items():
-    html = page(t)
+    html = page(k, t)
     pathlib.Path(f"{k}.html").write_text(html)
     cfg[f"mailer_subjects_{k}"] = t["subject"]
     cfg[f"mailer_templates_{k}_content"] = html

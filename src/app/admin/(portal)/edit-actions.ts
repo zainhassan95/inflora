@@ -1,10 +1,10 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { isSuper, requireAdmin, uploadMedia } from "@/lib/auth";
 import { NICHES, PLATFORMS, SERVICES } from "@/lib/i18n";
 import { getAdminClient } from "@/lib/supabase/admin";
-import { SETTING_KEYS } from "@/lib/settings";
+import { SETTING_KEYS, SETTINGS_TAG } from "@/lib/settings";
 
 type Sb = Awaited<ReturnType<typeof requireAdmin>>["supabase"];
 
@@ -63,12 +63,23 @@ export async function updateAccount(id: string, formData: FormData) {
 }
 
 export async function deleteAccount(id: string, formData: FormData) {
+  return removeAccount(id, `/admin/users/${id}`, (email) => str(formData, "confirm").toLowerCase() === email.toLowerCase());
+}
+
+/** Delete from the influencer or owner list (the browser already asked to confirm). */
+export async function quickDeleteAccount(id: string) {
+  const { data: p } = await (await requireAdmin()).supabase.from("profiles").select("role").eq("id", id).single();
+  return removeAccount(id, p?.role === "blogger" ? "/admin/influencers" : "/admin/businesses", () => true);
+}
+
+async function removeAccount(id: string, path: string, confirmed: (email: string) => boolean) {
   const { supabase, user, profile } = await requireAdmin();
-  const path = `/admin/users/${id}`;
   if (!isSuper(profile)) done(path, "Only the owner can delete accounts.");
   if (id === user.id) done(path, "You can't delete your own account.");
-  const { data: p } = await supabase.from("profiles").select("email, role, full_name").eq("id", id).single();
-  if (!p || !p.email || str(formData, "confirm").toLowerCase() !== p.email.toLowerCase()) done(path, "Type the account's email exactly to confirm.");
+  const { data: p } = await supabase.from("profiles").select("email, role, full_name, is_admin").eq("id", id).single();
+  if (!p || !p.email) done(path, "Account not found.");
+  if (p!.is_admin) done(path, "Staff accounts are removed from the Staff page.");
+  if (!confirmed(p!.email!)) done(path, "Type the account's email exactly to confirm.");
   const admin = getAdminClient();
   if (!admin) done(path, "Deleting accounts needs the server key (SUPABASE_SERVICE_ROLE_KEY).");
   // Remove the account's photos and logos, then the account (its profile, brands, campaigns and invites go with it).
@@ -81,9 +92,10 @@ export async function deleteAccount(id: string, formData: FormData) {
   }
   const { error } = await admin.auth.admin.deleteUser(id);
   if (error) done(path, error.message);
-  await log(supabase, user.id, "delete_account", "profile", id, { email: p.email, role: p.role, name: p.full_name });
+  await log(supabase, user.id, "delete_account", "profile", id, { email: p!.email, role: p!.role, name: p!.full_name });
+  revalidateTag("influencers");
   revalidatePath("/admin", "layout");
-  redirect(p.role === "blogger" ? "/admin/influencers?saved=1" : "/admin/businesses?saved=1");
+  redirect(p!.role === "blogger" ? "/admin/influencers?saved=1" : "/admin/businesses?saved=1");
 }
 
 /* ---------------- Influencers ---------------- */
@@ -282,6 +294,7 @@ export async function saveSettings(formData: FormData) {
   // Only the fields on the submitted form change; the rest (e.g. tracking IDs) stay as they are.
   const rows = SETTING_KEYS.filter((key) => formData.has(key)).map((key) => ({ key, value: str(formData, key), updated_at: new Date().toISOString(), updated_by: user.id }));
   const { error } = await supabase.from("site_settings").upsert(rows);
+  revalidateTag(SETTINGS_TAG);
   if (error) done("/admin/settings", error.message);
   await log(supabase, user.id, "update_settings", "settings", "site", Object.fromEntries(rows.map((r) => [r.key, r.value])));
   revalidatePath("/", "layout");

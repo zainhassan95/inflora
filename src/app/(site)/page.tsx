@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import Pricing from "@/components/Pricing";
 import { getT, NICHES } from "@/lib/i18n";
@@ -20,19 +21,19 @@ const TONES = ["bg-[#e8dcc6] text-ink", "bg-[#d8c8d0] text-ink", "bg-[#2f3d37] t
 const ICON: Record<string, string> = { food: "food", beauty: "spark", fashion: "bag", lifestyle: "heart" };
 
 /** How many approved influencers each interest has (numbers only, no personal details), for the home page. */
-async function influencerCounts(): Promise<Record<string, number>> {
+const influencerCounts = unstable_cache(async (): Promise<Record<string, number>> => {
   const admin = getAdminClient();
   if (!admin) return {};
   const { data } = await admin.from("blogger_profiles").select("niches, profiles!inner(status)").eq("profiles.status", "approved");
   const out: Record<string, number> = {};
   for (const r of data ?? []) for (const n of (r.niches as string[]) ?? []) out[n] = (out[n] ?? 0) + 1;
   return out;
-}
+}, ["home-counts"], { revalidate: 120, tags: ["influencers"] });
 
 type Featured = { id: string; name: string; avatar: string; niches: string[]; followers: number; platform: string };
 
 /** Approved influencers with a photo, for the home page cards: photo, display name, interests and followers only. */
-async function featuredInfluencers(): Promise<Featured[]> {
+const featuredInfluencers = unstable_cache(async (): Promise<Featured[]> => {
   const admin = getAdminClient();
   if (!admin) return [];
   const { data } = await admin.from("blogger_profiles")
@@ -46,15 +47,14 @@ async function featuredInfluencers(): Promise<Featured[]> {
     return { id: r.user_id, name: r.display_name, avatar: r.avatar_url as string, niches: (r.niches as string[]) ?? [],
       followers: socials.reduce((a, x) => a + (x.followers || 0), 0), platform: top?.platform ?? "instagram" };
   });
-}
+}, ["home-featured"], { revalidate: 120, tags: ["influencers"] });
 
 const followersText = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M` : n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K` : String(n));
 
 export default async function Home() {
   const { lang, t } = await getT();
   const c = getHomeContent(lang);
-  const counts = await influencerCounts();
-  const people = await featuredInfluencers();
+  const [counts, people] = await Promise.all([influencerCounts(), featuredInfluencers()]);
   const fillers = FEATURED.slice(0, Math.max(0, 4 - people.length));
   const num = (n: number) => (lang === "ar" ? n.toLocaleString("ar-EG") : String(n));
 
@@ -62,7 +62,7 @@ export default async function Home() {
     <div className="-mt-8">
       {/* Hero: dark rounded panel, big headline, interest search, interest cards */}
       <section className="full-bleed px-3 pt-3 md:px-5">
-        <div className="dots relative overflow-hidden rounded-[2rem] bg-ink px-4 pb-10 pt-16 text-sand md:pb-14 md:pt-24">
+        <div className="hero-gradient relative overflow-hidden rounded-[2rem] bg-ink px-4 pb-10 pt-16 text-sand md:pb-14 md:pt-24">
           <div className="mx-auto max-w-5xl text-center">
             <p className="text-sm text-sand/75">{c.heroEyebrow}</p>
             <h1 className="mx-auto mt-4 max-w-4xl font-serif text-5xl leading-[1.1] text-cream md:text-7xl">{c.heroTitle}</h1>

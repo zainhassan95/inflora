@@ -1,10 +1,10 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, requireSuper } from "@/lib/auth";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { NICHES } from "@/lib/i18n";
-import { PIXEL_KEYS, SOCIAL_KEYS, TOKEN_KEYS } from "@/lib/settings";
+import { PIXEL_KEYS, SETTINGS_TAG, SOCIAL_KEYS, TOKEN_KEYS } from "@/lib/settings";
 import { trackServer, type TrackResult } from "@/lib/tracking";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -110,6 +110,7 @@ export async function saveTracking(formData: FormData) {
   }
   const pub = [...SOCIAL_KEYS, ...PIXEL_KEYS].map((key) => ({ key, value: str(formData, key), updated_at: now, updated_by: user.id }));
   const { error } = await supabase.from("site_settings").upsert(pub);
+  revalidateTag(SETTINGS_TAG);
   if (error) go(path, error.message);
   const changedTokens: string[] = [];
   for (const key of TOKEN_KEYS) {
