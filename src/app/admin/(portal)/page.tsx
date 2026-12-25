@@ -6,6 +6,8 @@ import { ChartCard, ColumnChart, StatTile } from "@/components/Charts";
 import LiveRefresh from "@/components/LiveRefresh";
 import { compact, countByWeek, pct, weekBuckets, weekLabel } from "@/lib/analytics";
 import ReviewButtons from "./ReviewButtons";
+import ConfirmEmail from "./ConfirmEmail";
+import { unconfirmedIds } from "@/lib/email-status";
 import AdminNotice from "./AdminNotice";
 
 export default async function AdminDashboard({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -23,6 +25,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const P = profiles ?? [], C = campaigns ?? [], I = invites ?? [];
   const approved = new Set(P.filter((x) => x.status === "approved").map((x) => x.id));
   const pending = P.filter((x) => x.status === "pending");
+  const unconfirmed = pending.length ? await unconfirmedIds() : new Set<string>();
   const reach = (socials ?? []).filter((s) => approved.has(s.user_id)).reduce((a, s) => a + (s.followers || 0), 0);
   const answered = I.filter((i) => i.status === "accepted" || i.status === "declined").length;
   const accepted = I.filter((i) => i.status === "accepted").length;
@@ -64,7 +67,8 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
             {pending.slice(0, 6).map((x) => (
               <li key={x.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div><Link href={`/admin/users/${x.id}`} className="font-medium underline">{x.full_name || x.email}</Link>
-                  <div className="text-xs text-ink/55">{t(x.role)} · <span dir="ltr">{x.email}</span></div></div>
+                  <div className="text-xs text-ink/55">{t(x.role)} · <span dir="ltr">{x.email}</span></div>
+                  {unconfirmed.has(x.id) && <div className="mt-1"><ConfirmEmail id={x.id} back="/admin" lang={lang} /></div>}</div>
                 <ReviewButtons id={x.id} status={x.status} lang={lang} />
               </li>
             ))}

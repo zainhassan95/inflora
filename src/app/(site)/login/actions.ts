@@ -6,16 +6,21 @@ import { NICHES } from "@/lib/i18n";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { after } from "next/server";
 import { trackServer } from "@/lib/tracking";
+import { surelyWrong } from "@/lib/email-typo";
 
-export type AuthState = { error?: string; message?: string } | undefined;
+export type AuthState = { error?: string; message?: string; email?: string } | undefined;
 
 export async function login(_: AuthState, formData: FormData): Promise<AuthState> {
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
-    email: String(formData.get("email") || "").trim(),
-    password: String(formData.get("password") || ""),
-  });
-  if (error) return { error: error.message };
+  const email = String(formData.get("email") || "").trim();
+  const { error } = await supabase.auth.signInWithPassword({ email, password: String(formData.get("password") || "") });
+  if (error) {
+    const m = error.message.toLowerCase();
+    if (m.includes("not confirmed")) return { error: "errNotConfirmed", email };
+    if (m.includes("invalid login")) return { error: "errBadLogin" };
+    if (m.includes("rate limit")) return { error: "errRateLimit" };
+    return { error: error.message };
+  }
   redirect("/dashboard");
 }
 
@@ -42,9 +47,11 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
     if (avatar.size > 5 * 1024 * 1024) return { error: "photoTooBig" };
     if (!avatar.type.startsWith("image/")) return { error: "needPhoto" };
   }
+  const email = String(formData.get("email") || "").trim();
+  if (surelyWrong(email)) return { error: "errEmailTypo" };
   const origin = (await headers()).get("origin") || process.env.NEXT_PUBLIC_SITE_URL || "";
   const { data, error } = await supabase.auth.signUp({
-    email: String(formData.get("email") || "").trim(),
+    email,
     password: String(formData.get("password") || ""),
     options: {
       emailRedirectTo: `${origin}/auth/callback`,
@@ -89,5 +96,22 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
     after(() => trackServer("sign_up", u, { value: { role } }).then(() => undefined));
   }
   if (data.session) redirect("/dashboard");
-  return { message: "checkEmail" };
+  return { message: "checkEmail", email };
+}
+
+export type ResendState = { ok?: boolean; error?: string } | undefined;
+
+/** Sends the sign-up confirmation email again (Supabase allows one per address about every minute). */
+export async function resendConfirmation(_: ResendState, formData: FormData): Promise<ResendState> {
+  const email = String(formData.get("email") || "").trim();
+  if (!email.includes("@")) return { error: "errEmail" };
+  const supabase = await createClient();
+  const origin = (await headers()).get("origin") || process.env.NEXT_PUBLIC_SITE_URL || "";
+  const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${origin}/auth/callback` } });
+  if (error) {
+    const m = error.message.toLowerCase();
+    if (m.includes("rate limit") || m.includes("seconds")) return { error: "errWaitMinute" };
+    return { error: error.message };
+  }
+  return { ok: true };
 }

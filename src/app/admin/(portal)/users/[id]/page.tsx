@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { isSuper, requireAdmin, type Profile } from "@/lib/auth";
 import { getT, NICHES, PLATFORMS } from "@/lib/i18n";
 import { StatusBadge } from "@/components/StatusBanner";
+import ConfirmEmail from "../../ConfirmEmail";
 import { Avatar, BLOGGER_SELECT_FULL, type BloggerFull } from "@/components/BloggerCard";
 import SubmitButton from "@/components/SubmitButton";
 import AdminNotice from "../../AdminNotice";
@@ -22,6 +23,7 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
   const p = data as Profile | null;
   if (!p) notFound();
   const isInf = p.role === "blogger";
+  const authUser = (await getAdminClient()?.auth.admin.getUserById(id))?.data.user ?? null;
 
   const [{ data: bp }, { data: brands }, { data: owned }, { data: invited }] = await Promise.all([
     isInf ? (getAdminClient() ?? supabase).from("blogger_profiles").select(BLOGGER_SELECT_FULL).eq("user_id", id).maybeSingle() : Promise.resolve({ data: null }),
@@ -41,7 +43,7 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
       <div className="flex flex-wrap items-center gap-4">
         <Avatar url={b?.avatar_url ?? brands?.[0]?.logo_url ?? null} name={p.full_name ?? p.email ?? "?"} size={64} />
         <div>
-          <div className="flex flex-wrap items-center gap-2"><h1 className="font-serif text-3xl">{b?.display_name || p.full_name || p.email}</h1><StatusBadge status={p.status} lang={lang} />{p.is_admin && <span className="chip bg-ink text-cream">{t("admin")}</span>}</div>
+          <div className="flex flex-wrap items-center gap-2"><h1 className="font-serif text-3xl">{b?.display_name || p.full_name || p.email}</h1><StatusBadge status={p.status} lang={lang} />{authUser && !authUser.email_confirmed_at && <ConfirmEmail id={p.id} back={`/admin/users/${p.id}`} lang={lang} />}{p.is_admin && <span className="chip bg-ink text-cream">{t("admin")}</span>}</div>
           <div className="text-sm text-ink/60">{t(p.role)} · <span dir="ltr">{p.email}</span> · {t("adm_joined")} {new Date(p.created_at).toLocaleDateString(lang === "ar" ? "ar-KW" : "en-GB")}</div>
         </div>
       </div>

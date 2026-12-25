@@ -2,6 +2,8 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { signup, type AuthState } from "./actions";
+import { ResendConfirm } from "./ResendConfirm";
+import { EmailInput } from "./EmailInput";
 
 type T = Record<string, string>;
 const COUNTRIES: [string, string][] = [["Kuwait", "الكويت"], ["Saudi Arabia", "السعودية"], ["UAE", "الإمارات"], ["Qatar", "قطر"], ["Bahrain", "البحرين"], ["Oman", "عُمان"]];
@@ -31,7 +33,15 @@ export function SignupForm({ t, role: initialRole, niches }: { t: T; role: strin
     setLocalError(msg);
     if (msg) e.preventDefault();
   };
-  if (state?.message) return <p className="rounded-lg bg-[#e9e1d3] p-4 text-sm">{t.checkEmail}</p>;
+  if (state?.message) return (
+    <div className="space-y-4" data-testid="check-email">
+      <div className="rounded-lg bg-[#e9e1d3] p-4 text-sm">
+        <p>{state.email ? t.checkEmailTo : t.checkEmail}</p>
+        {state.email && <p className="mt-1 font-semibold" dir="ltr">{state.email}</p>}
+      </div>
+      {state.email && <ResendConfirm email={state.email} t={t} />}
+    </div>
+  );
   const err = localError ?? (state?.error && state !== dismissed ? (t[state.error] ?? state.error) : null);
   const handleInput = (name: string, label: string) => (
     <Field label={label}>
@@ -131,7 +141,7 @@ export function SignupForm({ t, role: initialRole, niches }: { t: T; role: strin
         </>
       )}
 
-      <Field label={t.email}><input className="input" name="email" type="email" required dir="ltr" /></Field>
+      <Field label={t.email}><EmailInput didYouMean={t.didYouMean} /></Field>
       <Field label={t.password}><input className="input" name="password" type="password" minLength={8} required dir="ltr" /></Field>
       {err && <p className="text-sm text-red-700">{err}</p>}
       <button className="btn w-full" disabled={pending}>{t.signup}</button>

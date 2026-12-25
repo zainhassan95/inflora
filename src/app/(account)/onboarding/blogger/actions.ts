@@ -1,4 +1,5 @@
 "use server";
+import { getAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { requireMe, uploadMedia } from "@/lib/auth";
 import { NICHES, PLATFORMS } from "@/lib/i18n";
@@ -26,7 +27,9 @@ export async function saveBlogger(formData: FormData) {
   const niches = formData.getAll("niches").map(String).filter((n) => (NICHES as readonly string[]).includes(n));
   const links = str(formData, "portfolio_links").split(/\s+/).filter((l) => /^https?:\/\//.test(l)).slice(0, 10);
 
-  const { error } = await supabase.from("blogger_profiles").upsert({
+  // Written with the server key: since contact details were hidden (0010), signed-in users can't read bio/links,
+  // and Postgres needs that read access for an upsert. The row is always the signed-in influencer's own (user.id).
+  const { error } = await (getAdminClient() ?? supabase).from("blogger_profiles").upsert({
     user_id: user.id,
     display_name,
     avatar_url,

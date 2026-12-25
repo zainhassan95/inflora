@@ -130,17 +130,19 @@ export async function updateInfluencer(id: string, formData: FormData) {
   };
   if (avatar) profile.avatar_url = avatar;
   if (formData.get("remove_avatar") === "on" && !avatar) profile.avatar_url = null;
-  const { error } = await supabase.from("blogger_profiles").upsert({ user_id: id, ...profile });
+  // Server key: contact columns are hidden from signed-in users (0010), and an upsert needs to read them.
+  const db = getAdminClient() ?? supabase;
+  const { error } = await db.from("blogger_profiles").upsert({ user_id: id, ...profile });
   if (error) done(path, error.message);
 
   // Social accounts: an empty handle removes that platform.
   for (const pf of PLATFORMS) {
     const handle = str(formData, `h_${pf}`).replace(/^@/, "");
     if (!handle) {
-      await supabase.from("blogger_socials").delete().eq("user_id", id).eq("platform", pf);
+      await db.from("blogger_socials").delete().eq("user_id", id).eq("platform", pf);
       continue;
     }
-    const r = await supabase.from("blogger_socials").upsert(
+    const r = await db.from("blogger_socials").upsert(
       { user_id: id, platform: pf, handle, url: orNull(formData, `u_${pf}`), followers: num(formData, `f_${pf}`) ?? 0 },
       { onConflict: "user_id,platform" },
     );

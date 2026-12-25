@@ -147,3 +147,16 @@ export async function testTracking(_: TrackResult[] | null, formData: FormData):
   const { user, profile } = await requireSuper();
   return trackServer("test", { id: user.id, email: profile.email, phone: profile.phone }, { testCode: str(formData, "test_code") || undefined });
 }
+
+/* ---------- Confirm an account's email by hand (when the confirmation email never arrived) ---------- */
+export async function confirmEmail(id: string, back: string) {
+  const { supabase, user } = await requireAdmin();
+  const path = back.startsWith("/admin") ? back : "/admin/accounts";
+  const admin = getAdminClient();
+  if (!admin) go(path, "Server key missing.");
+  const { data, error } = await admin!.auth.admin.updateUserById(id, { email_confirm: true });
+  if (error) go(path, error.message);
+  await log(supabase, user.id, "confirm_email", "profile", id, { email: data.user?.email });
+  revalidatePath("/admin", "layout");
+  go(path);
+}

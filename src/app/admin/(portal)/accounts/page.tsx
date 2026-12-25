@@ -3,6 +3,8 @@ import { requireAdmin, isSuper, type Profile } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
 import { StatusBadge } from "@/components/StatusBanner";
 import ReviewButtons from "../ReviewButtons";
+import ConfirmEmail from "../ConfirmEmail";
+import { unconfirmedIds } from "@/lib/email-status";
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ role?: string; status?: string }> }) {
   const { supabase, profile: me } = await requireAdmin();
@@ -10,6 +12,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const { data } = await supabase.from("profiles").select("*").neq("role", "admin").order("created_at", { ascending: false });
   const all = (data ?? []) as Profile[];
+  const unconfirmed = await unconfirmedIds();
   const pending = all.filter((p) => p.status === "pending");
   const list = all.filter((p) => (!sp.role || p.role === sp.role) && (!sp.status || p.status === sp.status));
   const counts = {
@@ -42,6 +45,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <div>
                 <Link href={`/admin/users/${p.id}`} className="font-medium underline">{p.full_name || p.email}</Link>
                 <div className="text-xs text-black/60">{t(p.role)} · <span dir="ltr">{p.email}</span></div>
+                {unconfirmed.has(p.id) && <div className="mt-1"><ConfirmEmail id={p.id} back="/admin/accounts" lang={lang} /></div>}
               </div>
               <ReviewButtons id={p.id} status={p.status} lang={lang} />
             </li>
@@ -73,7 +77,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <td className="py-2">{p.full_name}</td>
                 <td>{t(p.role)}</td>
                 <td dir="ltr" className="text-start">{p.email}</td>
-                <td><StatusBadge status={p.status} lang={lang} /></td>
+                <td><div className="flex flex-wrap items-center gap-1"><StatusBadge status={p.status} lang={lang} />{unconfirmed.has(p.id) && <ConfirmEmail id={p.id} back="/admin/accounts" lang={lang} />}</div></td>
                 <td dir="ltr" className="text-start">{new Date(p.created_at).toLocaleDateString("en-GB")}</td>
                 <td><Link className="btn-ghost" href={`/admin/users/${p.id}`}>{t("view")}</Link></td>
               </tr>
