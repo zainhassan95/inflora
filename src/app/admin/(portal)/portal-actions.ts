@@ -120,12 +120,19 @@ export async function saveTracking(formData: FormData) {
   const { supabase, user } = await requireSuper();
   const path = "/admin/tracking";
   const now = new Date().toISOString();
-  for (const k of PIXEL_KEYS) {
+  // A box with something that isn't an ID (often the login email the browser auto-filled) keeps its old value
+  // instead of blocking the whole save, so tokens and other boxes still get saved.
+  const { data: oldRows } = await supabase.from("site_settings").select("key, value").in("key", [...PIXEL_KEYS]);
+  const old = Object.fromEntries((oldRows ?? []).map((r) => [r.key, r.value ?? ""]));
+  const skipped: string[] = [];
+  const pixelValue = (k: string) => {
     const v = str(formData, k);
-    if (v && v.includes("@")) go(path, `خانة ${k} فيها إيميل (${v}) — غالباً المتصفح عبّاها تلقائياً. امسحها واحفظ مرة ثانية. · The ${k} box contains an email, probably filled in by your browser. Clear it and save again.`);
-    if (v && !/^[A-Za-z0-9_-]{3,40}$/.test(v)) go(path, `"${v}" (${k}) doesn't look like a valid ID (letters, numbers and dashes only).`);
-  }
-  const pub = [...SOCIAL_KEYS, ...PIXEL_KEYS].map((key) => ({ key, value: str(formData, key), updated_at: now, updated_by: user.id }));
+    if (!v || /^[A-Za-z0-9_-]{3,40}$/.test(v)) return v;
+    skipped.push(k);
+    return old[k] ?? "";
+  };
+  const pub = [...SOCIAL_KEYS.map((key) => ({ key, value: str(formData, key) })), ...PIXEL_KEYS.map((key) => ({ key, value: pixelValue(key) }))]
+    .map((r) => ({ ...r, updated_at: now, updated_by: user.id }));
   const { error } = await supabase.from("site_settings").upsert(pub);
   revalidateTag(SETTINGS_TAG);
   if (error) go(path, error.message);
@@ -142,7 +149,7 @@ export async function saveTracking(formData: FormData) {
   // Tokens themselves are never written to the log.
   await log(supabase, user.id, "update_tracking", "settings", "tracking", { ...Object.fromEntries(pub.map((r) => [r.key, r.value])), tokens: changedTokens });
   revalidatePath("/", "layout");
-  go(path);
+  go(path, skipped.length ? `تم الحفظ، ما عدا: ${skipped.join("، ")} — كان فيها شي مو رقم تعريف (غالباً إيميل عبّاه المتصفح)، فبقت على قيمتها القديمة. · Saved, except ${skipped.join(", ")}: it held something that isn't an ID (often an email your browser filled in), so it kept its old value.` : undefined);
 }
 
 export async function testTracking(_: TrackResult[] | null, formData: FormData): Promise<TrackResult[] | null> {
