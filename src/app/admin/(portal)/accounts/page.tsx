@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { requireAdmin, type Profile } from "@/lib/auth";
+import { requireAdmin, isSuper, type Profile } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
 import { StatusBadge } from "@/components/StatusBanner";
 import ReviewButtons from "../ReviewButtons";
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ role?: string; status?: string }> }) {
-  const { supabase } = await requireAdmin();
+  const { supabase, profile: me } = await requireAdmin();
   const { t, lang } = await getT();
   const sp = await searchParams;
   const { data } = await supabase.from("profiles").select("*").neq("role", "admin").order("created_at", { ascending: false });
@@ -22,7 +22,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="h1 mb-0">{t("adm_review")}</h1>
-        <Link href="/admin/accounts/new" className="btn" data-testid="add-account">+ {lang === "ar" ? "إضافة حساب" : "Add account"}</Link>
+        <div className="flex flex-wrap gap-2">
+          {isSuper(me) && <Link href="/admin/staff#add-admin" className="btn-outline" data-testid="add-admin">+ {lang === "ar" ? "إضافة مشرف" : "Add admin"}</Link>}
+          <Link href="/admin/accounts/new" className="btn" data-testid="add-account">+ {lang === "ar" ? "إضافة حساب" : "Add account"}</Link>
+        </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {[["blogger", counts.bloggers], ["business", counts.businesses], ["pendingReview", counts.pending]].map(([k, v]) => (

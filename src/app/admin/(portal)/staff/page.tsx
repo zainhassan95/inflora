@@ -16,7 +16,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   const host = (await headers()).get("host");
   return (
     <div className="space-y-6">
-      <div><h1 className="h1 mb-1">{p("staffTitle")}</h1><p className="max-w-3xl text-sm text-ink/60">{p("staffSub")}</p></div>
+      <div className="flex flex-wrap items-start justify-between gap-3"><div><h1 className="h1 mb-1">{p("staffTitle")}</h1><p className="max-w-3xl text-sm text-ink/60">{p("staffSub")}</p></div><a href="#add-admin" className="btn shrink-0" data-testid="jump-add-admin">+ {p("addStaff")}</a></div>
       <AdminNotice saved={sp.saved || sp.added} error={sp.error} savedText={sp.added ? p("staffAdded") : p("savedMsg")} />
 
       <section className="card overflow-x-auto p-0">
@@ -47,7 +47,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
         </table>
       </section>
 
-      <form action={addStaff} className="card space-y-4">
+      <form action={addStaff} id="add-admin" className="card scroll-mt-24 space-y-4">
         <h2 className="h2 mb-0">{p("addStaff")}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <div><label className="label">{p("fullName")} *</label><input name="full_name" className="input" required /></div>
