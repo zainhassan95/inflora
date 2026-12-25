@@ -1,5 +1,6 @@
 /** Spots common typos in email addresses (gmail.con, hotmial.com...) so people don't sign up with an address that can't get our emails. */
 const KNOWN = ["gmail.com", "hotmail.com", "outlook.com", "yahoo.com", "icloud.com", "live.com", "me.com", "msn.com"];
+const BIG = ["gmail.com", "hotmail.com", "outlook.com", "yahoo.com", "icloud.com"];
 const BAD_TLD = /\.(con|cmo|comm|coom|cpm|xom|vom|om|cm|co)$/i;
 
 function distance(a: string, b: string) {
@@ -28,4 +29,11 @@ export function suggestEmail(email: string): string | null {
 }
 
 /** True when the address surely can't receive email (e.g. ends in .con), so sign-up should stop. */
-export const surelyWrong = (email: string) => /\.(con|cmo|comm|coom|cpm|xom|vom)$/i.test(email.trim());
+export function surelyWrong(email: string) {
+  const e = email.trim().toLowerCase();
+  if (/\.(con|cmo|comm|coom|cpm|xom|vom)$/.test(e)) return true;
+  // A near miss of a big provider (cioud.com, gmial.com, hotmal.com...) is a typo, not a real mailbox
+  const domain = e.split("@")[1] ?? "";
+  const fix = suggestEmail(e)?.split("@")[1];
+  return !!fix && BIG.includes(fix) && fix !== domain;
+}
