@@ -59,7 +59,7 @@ const dict = {
   errWaitMinute: { ar: "انتظر دقيقة قبل ما ترسله مرة ثانية.", en: "Please wait a minute before sending it again." },
   errNotConfirmed: { ar: "لازم تأكد بريدك الإلكتروني أول. افتح رابط التفعيل اللي أرسلناه لك.", en: "Please confirm your email first. Open the confirmation link we sent you." },
   errBadLogin: { ar: "الإيميل أو كلمة المرور غير صحيحة.", en: "Wrong email or password." },
-  errEmailTypo: { ar: "يبدو إن في خطأ في الإيميل (مثلاً .con بدل .com). صححه وحاول مرة ثانية.", en: "Your email looks mistyped (e.g. .con instead of .com). Fix it and try again." },
+  errEmailTypo: { ar: "في خطأ في كتابة الإيميل (مثلاً iclod بدل icloud، أو gmil بدل gmail، أو .con بدل .com). صححه وحاول مرة ثانية.", en: "Your email looks mistyped (e.g. iclod instead of icloud, gmil instead of gmail, or .con instead of .com). Fix it and try again." },
   didYouMean: { ar: "في خطأ في كتابة الإيميل، تقصد", en: "Your email looks mistyped. Did you mean" },
   checkEmail: { ar: "أرسلنا رابط تفعيل إلى بريدك. افتحه ثم سجّل الدخول.", en: "We sent a confirmation link to your email. Open it, then log in." },
   save: { ar: "حفظ", en: "Save" },
