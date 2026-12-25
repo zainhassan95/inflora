@@ -370,6 +370,7 @@ const dict = {
   set_social_snapchat: { ar: "سناب شات", en: "Snapchat" },
   set_social_x: { ar: "إكس (تويتر)", en: "X (Twitter)" },
   set_social_youtube: { ar: "يوتيوب", en: "YouTube" },
+  set_social_threads: { ar: "ثريدز", en: "Threads" },
   set_social_linkedin: { ar: "لينكدإن", en: "LinkedIn" },
   set_contact: { ar: "بيانات التواصل", en: "Contact details" },
   set_contactHint: { ar: "تظهر في أسفل كل صفحة.", en: "Shown at the bottom of every page." },
