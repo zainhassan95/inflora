@@ -1,7 +1,7 @@
 """Builds the Inflora auth email templates (Arabic + English) and prints the Supabase config JSON."""
 import json, pathlib
 
-LOGO = "https://getinflora.com/brand/inflora-lockup-dark.png"
+LOGO = "https://getinflora.com/brand/email-header.png"
 INK, SAND, STONE = "#1a2320", "#d9cebc", "#efede8"
 
 T = {
@@ -51,8 +51,9 @@ def page(k, t):
     return f'''<!DOCTYPE html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inflora</title></head>
 <body style="margin:0;padding:0;background:{STONE}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{STONE};padding:32px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:20px;overflow:hidden">
-<tr><td align="center" style="padding:36px 40px 20px"><img src="{LOGO}" width="150" alt="Inflora" style="display:block;width:150px;height:auto;border:0"></td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:20px">
+<tr><td align="center" bgcolor="#1a2320" style="background:#1a2320;border-radius:20px 20px 0 0;padding:0"><img src="{LOGO}" width="560" alt="Inflora" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:20px 20px 0 0"></td></tr>
+<tr><td style="height:28px"></td></tr>
 {block("ar", t["ar_h"], t["ar_p"], t["ar_b"], link)}
 <tr><td style="padding:0 40px"><div style="border-top:1px solid #e5e2dc"></div></td></tr>
 <tr><td style="height:20px"></td></tr>

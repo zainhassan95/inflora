@@ -1,5 +1,7 @@
 "use server";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { after } from "next/server";
+import { sendApprovedEmail } from "@/lib/emails";
 import { redirect } from "next/navigation";
 import { isSuper, requireAdmin, uploadMedia } from "@/lib/auth";
 import { NICHES, PLATFORMS, SERVICES } from "@/lib/i18n";
@@ -47,7 +49,7 @@ export async function updateAccount(id: string, formData: FormData) {
   if (STATUSES.includes(status)) Object.assign(patch, { status, reviewed_at: new Date().toISOString(), reviewed_by: user.id });
 
   const email = str(formData, "email").toLowerCase();
-  const { data: before } = await supabase.from("profiles").select("email").eq("id", id).single();
+  const { data: before } = await supabase.from("profiles").select("email, status, full_name, role").eq("id", id).single();
   if (email && before && email !== before.email) {
     const admin = getAdminClient();
     if (!admin) done(path, "Changing the email needs the server key (SUPABASE_SERVICE_ROLE_KEY).");
@@ -57,6 +59,10 @@ export async function updateAccount(id: string, formData: FormData) {
   }
   const { error } = await supabase.from("profiles").update(patch).eq("id", id);
   if (error) done(path, error.message);
+  if (patch.status === "approved" && before && before.status !== "approved") {
+    const to = (patch.email as string | undefined) ?? before.email;
+    if (to) after(() => sendApprovedEmail({ id, email: to, name: (patch.full_name as string | null) ?? before.full_name, role: before.role }));
+  }
   await log(supabase, user.id, "update_account", "profile", id, patch);
   revalidatePath("/admin", "layout");
   done(path);
