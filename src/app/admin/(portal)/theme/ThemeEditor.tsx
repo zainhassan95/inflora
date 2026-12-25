@@ -91,7 +91,7 @@ export default function ThemeEditor({ lang, theme, texts, defaults, save, reset 
             <div className="space-y-2 rounded-xl bg-stone/60 p-3">
               <input type="hidden" name="theme_hero_image_current" value={theme.heroImage} />
               <label className="label">{L ? "صورة الخلفية (حتى 5 ميجا، يفضل عرضية)" : "Background image (up to 5 MB, landscape works best)"}</label>
-              <input type="file" name="theme_hero_image" accept="image/*" className="text-sm" data-testid="hero-image"
+              <input type="file" name="theme_hero_image" accept="image/*" className="block w-full min-w-0 max-w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-stone file:px-4 file:py-2 file:text-sm file:font-medium" data-testid="hero-image"
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) setImage(URL.createObjectURL(f)); }} />
               {theme.heroImage && <label className="flex items-center gap-2 text-xs text-ink/60"><input type="checkbox" name="remove_hero_image" /> {L ? "إزالة الصورة الحالية" : "Remove the current image"}</label>}
               <p className="text-xs text-ink/55">{L ? "نضيف طبقة داكنة فوق الصورة حتى يبقى النص واضحاً." : "A dark layer goes over the image so the text stays readable."}</p>

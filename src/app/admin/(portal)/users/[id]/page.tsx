@@ -73,7 +73,7 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
           <div className="flex flex-wrap items-center gap-4">
             <Avatar url={b?.avatar_url ?? null} name={b?.display_name ?? "?"} size={72} />
             <div className="space-y-1 text-sm">
-              <input type="file" name="avatar" accept="image/*" className="text-sm" />
+              <input type="file" name="avatar" accept="image/*" className="block w-full min-w-0 max-w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-stone file:px-4 file:py-2 file:text-sm file:font-medium" />
               {b?.avatar_url && <label className="flex items-center gap-2"><input type="checkbox" name="remove_avatar" />{t("adm_removePhoto")}</label>}
             </div>
           </div>
@@ -136,7 +136,7 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
                 <F label={t("phone")}><input name="phone" defaultValue={br?.phone ?? ""} className="input" dir="ltr" /></F>
                 <F label={t("locationAddress")}><input name="address" defaultValue={br?.address ?? ""} className="input" /></F>
                 <F label={t("adm_branches")}><input name="branches" defaultValue={br?.branches ?? ""} className="input" /></F>
-                <F label={t("adm_logo")}><input type="file" name="logo" accept="image/*" className="text-sm" /></F>
+                <F label={t("adm_logo")}><input type="file" name="logo" accept="image/*" className="block w-full min-w-0 max-w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-stone file:px-4 file:py-2 file:text-sm file:font-medium" /></F>
               </div>
               <div className="flex flex-wrap gap-2">
                 <SubmitButton>{br ? t("save") : t("adm_addBrand")}</SubmitButton>

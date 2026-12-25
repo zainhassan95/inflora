@@ -29,9 +29,9 @@ export default async function BloggerOnboarding({ searchParams }: { searchParams
             // eslint-disable-next-line @next/next/no-img-element
             <img src={b.avatar_url} alt="" className="h-16 w-16 rounded-full object-cover" />
           )}
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <label className="label">{t("photo")}</label>
-            <input type="file" name="avatar" accept="image/*" className="text-sm" />
+            <input type="file" name="avatar" accept="image/*" className="block w-full min-w-0 max-w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-stone file:px-4 file:py-2 file:text-sm file:font-medium" />
             <input type="hidden" name="avatar_current" value={b?.avatar_url ?? ""} />
           </div>
         </div>

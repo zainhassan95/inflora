@@ -48,7 +48,7 @@ export default async function BusinessOnboarding({ searchParams }: { searchParam
         <input type="hidden" name="logo_current" value={editing?.logo_url ?? ""} />
         <div className="grid gap-4 md:grid-cols-2">
           <div><label className="label">{t("brandName")} *</label><input className="input" name="name" required defaultValue={editing?.name ?? ""} /></div>
-          <div><label className="label">{t("logo")}</label><input type="file" name="logo" accept="image/*" className="text-sm" /></div>
+          <div><label className="label">{t("logo")}</label><input type="file" name="logo" accept="image/*" className="block w-full min-w-0 max-w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-stone file:px-4 file:py-2 file:text-sm file:font-medium" /></div>
           <div><label className="label">{t("businessType")}</label><input className="input" name="business_type" defaultValue={editing?.business_type ?? ""} /></div>
           <div><label className="label">{t("instagram")}</label><input className="input" dir="ltr" name="instagram" placeholder="@" defaultValue={editing?.instagram ?? ""} /></div>
           <div><label className="label">{t("website")}</label><input className="input" dir="ltr" type="url" name="website" placeholder="https://" defaultValue={editing?.website ?? ""} /></div>
