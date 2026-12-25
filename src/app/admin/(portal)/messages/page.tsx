@@ -5,7 +5,8 @@ import { getAdminClient } from "@/lib/supabase/admin";
 import LiveRefresh from "@/components/LiveRefresh";
 import { setThreadStatus } from "@/app/support-actions";
 import ReplyBox from "./ReplyBox";
-import { isUnread } from "@/lib/support";
+import { isUnread, signFiles, type ChatFile } from "@/lib/support";
+import { MessageFiles } from "@/components/ChatFiles";
 
 type Thread = { id: string; user_id: string | null; name: string; email: string | null; status: "open" | "closed"; last_message_at: string; last_sender: string; admin_seen_at: string | null };
 
@@ -22,10 +23,10 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   const ids = threads.map((t) => t.id);
   const { data: lastMsgs } = ids.length ? await db.from("support_messages").select("thread_id, body, created_at").in("thread_id", ids).order("created_at", { ascending: false }).limit(1000) : { data: [] };
   const preview = new Map<string, string>();
-  for (const m of lastMsgs ?? []) if (!preview.has(m.thread_id)) preview.set(m.thread_id, m.body);
+  for (const m of lastMsgs ?? []) if (!preview.has(m.thread_id)) preview.set(m.thread_id, m.body || "📎");
 
   const current = sp.t ? ((await db.from("support_threads").select("id, user_id, name, email, status, last_message_at, last_sender, admin_seen_at").eq("id", sp.t).maybeSingle()).data as Thread | null) : null;
-  const messages = current ? (await db.from("support_messages").select("id, sender, body, created_at").eq("thread_id", current.id).order("created_at").limit(500)).data ?? [] : [];
+  const messages = current ? await signFiles(((await db.from("support_messages").select("id, sender, body, created_at, files").eq("thread_id", current.id).order("created_at").limit(500)).data ?? []) as { id: string; sender: string; body: string; created_at: string; files: ChatFile[] }[]) : [];
   const account = current?.user_id ? (await db.from("profiles").select("role, phone").eq("id", current.user_id).maybeSingle()).data : null;
   if (current && isUnread(current)) await db.from("support_threads").update({ admin_seen_at: new Date().toISOString() }).eq("id", current.id);
 
@@ -87,6 +88,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                     <div className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 ${m.sender === "admin" ? "bg-ink text-cream" : "bg-white shadow-sm"}`}>
                       <div className={`mb-0.5 text-[10px] ${m.sender === "admin" ? "text-sand/70" : "text-ink/45"}`}>{m.sender === "admin" ? (ar ? "فريق إنفلورا" : "Inflora team") : current.name} · {when(m.created_at)}</div>
                       {m.body}
+                      <MessageFiles files={m.files ?? []} mine={m.sender === "admin"} />
                     </div>
                   </div>
                 ))}

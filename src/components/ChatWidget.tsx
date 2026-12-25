@@ -1,20 +1,21 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { loadChat, sendChat, type ChatState } from "@/app/support-actions";
+import { chatUploadUrl, loadChat, sendChat, type ChatState } from "@/app/support-actions";
+import { AttachButton, MessageFiles, PendingFiles, useAttachments, type Attached } from "@/components/ChatFiles";
 
 const TXT = {
   ar: {
     button: "تحدث معنا", title: "تحدث معنا", sub: "فريق إنفلورا يرد عليك هنا في أسرع وقت", hello: "أهلاً 👋 كيف نقدر نساعدك؟ اكتب سؤالك وراح نرد عليك هنا.",
     name: "اسمك", email: "إيميلك (عشان نقدر نرد عليك)", placeholder: "اكتب رسالتك...", send: "إرسال", closed: "تم إغلاق المحادثة. اكتب لنا إذا عندك سؤال ثاني.",
     team: "فريق إنفلورا", you: "أنت", needName: "اكتب اسمك.", needEmail: "اكتب إيميل صحيح عشان نقدر نرد عليك.", slowDown: "انتظر لحظة قبل ما ترسل رسائل أكثر.",
-    unavailable: "تعذّر الإرسال، حاول مرة ثانية.", empty: "اكتب رسالة.", later: "ما نحتاج تبقى هنا: لو طلعت من الموقع، ارجع لنفس الجهاز وافتح المحادثة تشوف ردّنا.",
+    unavailable: "تعذّر الإرسال، حاول مرة ثانية.", badFile: "ما قدرنا نرسل الملف. جرّب ترفعه مرة ثانية.", wait: "انتظر لين يخلص رفع الملفات.", empty: "اكتب رسالة.", later: "ما نحتاج تبقى هنا: لو طلعت من الموقع، ارجع لنفس الجهاز وافتح المحادثة تشوف ردّنا.",
   },
   en: {
     button: "Talk to us", title: "Talk to us", sub: "The Inflora team replies here as soon as we can", hello: "Hi 👋 How can we help? Write your question and we'll reply right here.",
     name: "Your name", email: "Your email (so we can reply)", placeholder: "Write a message...", send: "Send", closed: "This chat was closed. Write to us if you have another question.",
     team: "Inflora team", you: "You", needName: "Please enter your name.", needEmail: "Please enter a valid email so we can reply.", slowDown: "Please wait a moment before sending more.",
-    unavailable: "Couldn't send. Please try again.", empty: "Write a message.", later: "No need to wait here: come back on this device and open the chat to see our reply.",
+    unavailable: "Couldn't send. Please try again.", badFile: "Couldn't send the file. Try uploading it again.", wait: "Wait for the files to finish uploading.", empty: "Write a message.", later: "No need to wait here: come back on this device and open the chat to see our reply.",
   },
 };
 
@@ -24,7 +25,8 @@ export default function ChatWidget({ lang }: { lang: string }) {
   const params = useSearchParams();
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<ChatState | null>(null);
-  const [pendingMsg, setPendingMsg] = useState<string | null>(null);
+  const [pendingMsg, setPendingMsg] = useState<{ body: string; files: Attached[] } | null>(null);
+  const att = useAttachments(chatUploadUrl, lang === "ar");
   const [isPending, startTransition] = useTransition();
   const listRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -43,9 +45,11 @@ export default function ChatWidget({ lang }: { lang: string }) {
   if (hidden) return null;
   const submit = (fd: FormData) => {
     const body = String(fd.get("body") ?? "").trim();
-    if (!body) return;
-    setPendingMsg(body);
-    formRef.current?.querySelector("textarea")?.form?.reset();
+    if (att.busy) { setState((st) => (st ? { ...st, error: "wait" } : st)); return; }
+    if (!body && !att.files.length) return;
+    setPendingMsg({ body, files: att.files });
+    formRef.current?.reset();
+    att.reset();
     startTransition(async () => {
       const next = await sendChat(fd).catch(() => null);
       setPendingMsg(null);
@@ -67,9 +71,9 @@ export default function ChatWidget({ lang }: { lang: string }) {
           <div ref={listRef} className="flex-1 space-y-2 overflow-y-auto bg-cream/40 p-3 text-sm" data-testid="chat-messages">
             <Bubble mine={false} who={T.team}>{T.hello}</Bubble>
             {state?.messages.map((m) => (
-              <Bubble key={m.id} mine={m.sender === "visitor"} who={m.sender === "visitor" ? T.you : T.team} time={time(m.created_at)}>{m.body}</Bubble>
+              <Bubble key={m.id} mine={m.sender === "visitor"} who={m.sender === "visitor" ? T.you : T.team} time={time(m.created_at)} files={m.files}>{m.body}</Bubble>
             ))}
-            {pendingMsg && <Bubble mine who={T.you} faded>{pendingMsg}</Bubble>}
+            {pendingMsg && <Bubble mine who={T.you} faded files={pendingMsg.files}>{pendingMsg.body}</Bubble>}
             {state?.status === "closed" && <p className="py-1 text-center text-xs text-ink/50">{T.closed}</p>}
             {!!state?.messages.length && state.messages[state.messages.length - 1].sender === "visitor" && !pendingMsg && <p className="py-1 text-center text-[11px] text-ink/45">{T.later}</p>}
           </div>
@@ -81,10 +85,13 @@ export default function ChatWidget({ lang }: { lang: string }) {
               </div>
             )}
             {err && <p className="text-xs text-red-700" data-testid="chat-error">{err}</p>}
-            <div className="flex items-end gap-2">
-              <textarea name="body" rows={1} maxLength={2000} required className="input max-h-32 min-h-[2.75rem] flex-1 resize-none" placeholder={T.placeholder} data-testid="chat-input"
+            <PendingFiles a={att} ar={lang === "ar"} />
+            <input type="hidden" name="files" value={att.json} />
+            <div className="flex items-end gap-1.5">
+              <AttachButton onPick={att.add} ar={lang === "ar"} />
+              <textarea name="body" rows={1} maxLength={2000} className="input max-h-32 min-h-[2.75rem] flex-1 resize-none" placeholder={T.placeholder} data-testid="chat-input"
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
-              <button className="btn shrink-0" disabled={isPending} data-testid="chat-send">{T.send}</button>
+              <button className="btn shrink-0" disabled={isPending || att.busy} data-testid="chat-send">{T.send}</button>
             </div>
           </form>
         </div>
@@ -98,12 +105,13 @@ export default function ChatWidget({ lang }: { lang: string }) {
   );
 }
 
-function Bubble({ mine, who, time, faded, children }: { mine: boolean; who: string; time?: string; faded?: boolean; children: React.ReactNode }) {
+function Bubble({ mine, who, time, faded, files, children }: { mine: boolean; who: string; time?: string; faded?: boolean; files?: Attached[]; children: React.ReactNode }) {
   return (
     <div className={`flex ${mine ? "justify-start" : "justify-end"}`}>
       <div className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 ${mine ? "rounded-ss-sm bg-ink text-cream" : "rounded-se-sm bg-white text-ink shadow-sm"} ${faded ? "opacity-60" : ""}`} data-sender={mine ? "visitor" : "team"}>
         <div className={`mb-0.5 text-[10px] ${mine ? "text-sand/70" : "text-ink/45"}`}>{who}{time ? ` · ${time}` : ""}</div>
         {children}
+        <MessageFiles files={files ?? []} mine={mine} />
       </div>
     </div>
   );
