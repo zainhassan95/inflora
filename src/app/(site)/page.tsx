@@ -5,7 +5,9 @@ import { getT, NICHES } from "@/lib/i18n";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { getHomeContent } from "@/lib/home-content";
 import { getSettings } from "@/lib/settings";
-import { TEXT_FIELDS, heroClass, heroStyleAttr, textKey } from "@/lib/theme";
+import { TEXT_FIELDS, heroClass, heroStyleAttr, readTheme, textKey } from "@/lib/theme";
+import { mediaUrl, readFeatures, readGallery, readPackages } from "@/lib/site-media";
+import SiteMedia from "@/components/SiteMedia";
 import Icon from "@/components/Icon";
 import SocialIcon from "@/components/SocialIcon";
 
@@ -60,6 +62,9 @@ export default async function Home() {
   const settings = await getSettings();
   const c = { ...getHomeContent(lang) };
   for (const f of TEXT_FIELDS) { const v = settings[textKey(f, lang)]?.trim(); if (v) c[f] = v; }
+  const theme = readTheme(settings);
+  const gallery = readGallery(settings);
+  const bizMedia = mediaUrl(settings, "media_biz"), creatorMedia = mediaUrl(settings, "media_creator");
   // A failed read is not cached (it throws); the page still renders without the numbers or cards.
   const [counts, people] = await Promise.all([influencerCounts().catch(() => ({} as Record<string, number>)), featuredInfluencers().catch(() => [] as Featured[])]);
   const fillers = FEATURED.slice(0, Math.max(0, 4 - people.length));
@@ -69,7 +74,13 @@ export default async function Home() {
     <div className="-mt-8">
       {/* Hero: dark rounded panel, big headline, interest search, interest cards */}
       <section className="full-bleed px-3 pt-3 md:px-5">
-        <div style={heroStyleAttr(settings)} className={`${heroClass(settings)} relative overflow-hidden rounded-[2rem] bg-ink px-4 pb-10 pt-16 text-sand md:pb-14 md:pt-24`}>
+        <div style={heroStyleAttr(settings)} className={`${heroClass(settings)} relative overflow-hidden rounded-[2rem] bg-ink [&>*]:relative px-4 pb-10 pt-16 text-sand md:pb-14 md:pt-24`}>
+          {theme.heroStyle === "video" && (
+            <>
+              <video src={theme.heroVideo} className="pointer-events-none !absolute inset-0 h-full w-full object-cover" autoPlay muted loop playsInline aria-hidden="true" />
+              <div className="pointer-events-none !absolute inset-0 bg-black/55" />
+            </>
+          )}
           <div className="mx-auto max-w-5xl text-center">
             <p className="text-sm text-sand/75">{c.heroEyebrow}</p>
             <h1 className="mx-auto mt-4 max-w-4xl font-serif text-5xl leading-[1.1] text-cream md:text-7xl">{c.heroTitle}</h1>
@@ -152,6 +163,7 @@ export default async function Home() {
             <div><Eyebrow>{c.bizEyebrow}</Eyebrow><Title>{c.bizTitle}</Title></div>
             <p className="text-ink/70 md:text-lg">{c.bizText}</p>
           </div>
+          {bizMedia && <SiteMedia url={bizMedia} alt={c.bizTitle} className="mt-10 aspect-[16/7] w-full rounded-3xl object-cover" />}
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {c.bizItems.map((it) => (
               <div key={it.title} className="rounded-3xl bg-white p-6">
@@ -172,6 +184,7 @@ export default async function Home() {
             <div><Eyebrow light>{c.creatorEyebrow}</Eyebrow><Title light>{c.creatorTitle}</Title></div>
             <p className="text-sand/75 md:text-lg">{c.creatorText}</p>
           </div>
+          {creatorMedia && <SiteMedia url={creatorMedia} alt={c.creatorTitle} className="mt-10 aspect-[16/7] w-full rounded-3xl object-cover" />}
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {c.creatorItems.map((it) => (
               <div key={it.title} className="rounded-3xl border border-sand/15 p-6">
@@ -204,6 +217,24 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      {/* Gallery: photos and videos the owner adds on the "Images & prices" page */}
+      {gallery.length > 0 && (
+        <section id="gallery" className="scroll-mt-20 py-16" data-testid="home-gallery">
+          <Title>{settings[`gallery_title_${lang}`]?.trim() || (lang === "ar" ? "من حملاتنا" : "From our campaigns")}</Title>
+          <div className="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden">
+            {gallery.map((g) => {
+              const cap = lang === "ar" ? g.caption_ar : g.caption_en;
+              return (
+                <figure key={g.url} className="w-[78%] shrink-0 snap-center sm:w-auto">
+                  <SiteMedia url={g.url} alt={cap} className="aspect-[4/5] w-full rounded-3xl bg-stone object-cover" />
+                  {cap && <figcaption className="mt-3 text-sm text-ink/70">{cap}</figcaption>}
+                </figure>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Campaign types */}
       <section className="full-bleed bg-stone/50 py-20">
@@ -247,7 +278,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <Pricing lang={lang} />
+      <Pricing lang={lang} packages={readPackages(settings)} features={readFeatures(settings, lang)} />
 
       {/* FAQ */}
       <section id="faq" className="scroll-mt-20 py-10">

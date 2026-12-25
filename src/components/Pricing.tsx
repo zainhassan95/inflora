@@ -1,12 +1,7 @@
 import Link from "next/link";
+import { DEFAULT_PACKAGES, type Package } from "@/lib/site-media";
 
 type Lang = "ar" | "en";
-const PACKAGES = [
-  { n: 50, price: 250 },
-  { n: 100, price: 400, popular: true },
-  { n: 150, price: 550 },
-  { n: 200, price: 700 },
-];
 
 const T = {
   ar: {
@@ -26,9 +21,11 @@ const T = {
 };
 
 /** Home page pricing: four influencer packages for businesses. */
-export default function Pricing({ lang }: { lang: Lang }) {
+export default function Pricing({ lang, packages = DEFAULT_PACKAGES, features }: { lang: Lang; packages?: Package[]; features?: string[] | null }) {
   const t = T[lang];
-  const base = PACKAGES[0].price / PACKAGES[0].n;
+  const PACKAGES = packages;
+  const includes = features?.length ? features : t.includes;
+  const base = Math.max(...PACKAGES.map((p) => p.price / p.n));
   const num = (v: number, digits = 0) => v.toLocaleString(lang === "ar" ? "ar-KW" : "en", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   return (
     <section id="pricing" className="scroll-mt-20 py-20" data-testid="pricing">
@@ -39,12 +36,12 @@ export default function Pricing({ lang }: { lang: Lang }) {
       </div>
       <p className="mt-8 text-center text-xs text-ink/50 sm:hidden" aria-hidden="true">{t.swipe}</p>
       {/* Phones: one card at a time, swiped sideways. Larger screens: a grid. */}
-      <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-4 pt-4 [scrollbar-width:none] sm:mx-0 sm:mt-12 sm:grid sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:p-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden" data-testid="package-row">
+      <div className={`-mx-4 mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-4 pt-4 [scrollbar-width:none] sm:mx-0 sm:mt-12 sm:grid sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:p-0 ${PACKAGES.length >= 4 ? "lg:grid-cols-4" : PACKAGES.length === 3 ? "lg:grid-cols-3" : ""} [&::-webkit-scrollbar]:hidden`} data-testid="package-row">
         {PACKAGES.map((p) => {
           const per = p.price / p.n;
           const save = Math.round((1 - per / base) * 100);
           return (
-            <div key={p.n} className={`relative flex w-[82%] shrink-0 snap-center flex-col rounded-3xl border p-6 sm:w-auto ${p.popular ? "border-ink bg-ink text-sand shadow-lg" : "border-ink/10 bg-white"}`} data-testid={`package-${p.n}`}>
+            <div key={`${p.n}-${p.price}`} className={`relative flex w-[82%] shrink-0 snap-center flex-col rounded-3xl border p-6 sm:w-auto ${p.popular ? "border-ink bg-ink text-sand shadow-lg" : "border-ink/10 bg-white"}`} data-testid={`package-${p.n}`}>
               {p.popular && <span className="absolute -top-3 start-6 rounded-full bg-sand px-3 py-1 text-xs font-medium text-ink">{t.popular}</span>}
               <div className={`font-serif text-5xl ${p.popular ? "text-cream" : ""}`}>{num(p.n)}</div>
               <div className={`text-sm ${p.popular ? "text-sand/70" : "text-ink/60"}`}>{t.influencers}</div>
@@ -57,7 +54,7 @@ export default function Pricing({ lang }: { lang: Lang }) {
                 {save > 0 && <span className={`ms-2 rounded-full px-2 py-0.5 text-xs ${p.popular ? "bg-sand/15 text-sand" : "bg-stone text-ink"}`}>{t.save} {num(save)}%</span>}
               </div>
               <ul className={`mt-6 space-y-2 text-sm ${p.popular ? "text-sand/85" : "text-ink/70"}`}>
-                {t.includes.map((x) => <li key={x} className="flex gap-2"><span aria-hidden="true">✓</span>{x}</li>)}
+                {includes.map((x) => <li key={x} className="flex gap-2"><span aria-hidden="true">✓</span>{x}</li>)}
               </ul>
               <Link href="/signup?role=business" className={`mt-auto pt-8 ${p.popular ? "" : ""}`}>
                 <span className={`flex w-full justify-center ${p.popular ? "btn-sand" : "btn"}`}>{t.cta}</span>

@@ -39,7 +39,7 @@ b, strong, .font-medium { font-weight: 500; }
       radial-gradient(70% 80% at 50% 0%, color-mix(in srgb, var(--color-sand) 30%, transparent), transparent 70%),
       radial-gradient(50% 60% at 100% 100%, color-mix(in srgb, var(--color-sand) 14%, transparent), transparent 70%);
   }
-  .hero-solid, .hero-image { background-color: var(--color-ink); }
+  .hero-solid, .hero-image, .hero-video { background-color: var(--color-ink); }
   .h1 { @apply font-serif text-4xl text-ink; }
   .h2 { @apply font-serif text-2xl mb-3 text-ink; }
   .chip { @apply inline-flex items-center rounded-full border border-ink/15 px-3 py-1 text-xs; }

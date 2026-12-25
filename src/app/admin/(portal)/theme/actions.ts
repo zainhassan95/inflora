@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireSuper } from "@/lib/auth";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { SETTINGS_TAG } from "@/lib/settings";
+import { isMediaUrl } from "@/lib/site-media";
 import { COLOR_KEYS, FONTS, HERO_STYLES, THEME_KEYS, TEXT_FIELDS, isHex, textKey } from "@/lib/theme";
 
 const PATH = "/admin/theme";
@@ -36,6 +37,8 @@ export async function saveTheme(formData: FormData) {
     if (error) back(`error=${encodeURIComponent(error.message)}`);
     values.theme_hero_image = admin.storage.from("media").getPublicUrl(path).data.publicUrl;
   }
+  values.theme_hero_video = isMediaUrl(get("theme_hero_video")) ? get("theme_hero_video") : "";
+  if (values.theme_hero_style === "video" && !values.theme_hero_video) back(`error=${encodeURIComponent("Upload a video to use the video background.")}`);
   if (values.theme_hero_style === "image" && !values.theme_hero_image) back(`error=${encodeURIComponent("Upload an image to use the image background.")}`);
 
   const now = new Date().toISOString();

@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
 import SubmitButton from "@/components/SubmitButton";
+import MediaUpload from "@/components/MediaUpload";
 import { FONTS, HERO_STYLES, THEME_DEFAULTS, TEXT_FIELDS, fontHref, textKey, type HeroStyle } from "@/lib/theme";
 
-type Theme = { ink: string; sand: string; stone: string; font: string; heroStyle: HeroStyle; heroImage: string };
+type Theme = { ink: string; sand: string; stone: string; font: string; heroStyle: HeroStyle; heroImage: string; heroVideo: string };
 type Props = { lang: "ar" | "en"; theme: Theme; texts: Record<string, string>; defaults: Record<string, string>; save: (f: FormData) => Promise<void>; reset: () => Promise<void> };
 
 const PRESETS = [
@@ -20,6 +21,7 @@ export default function ThemeEditor({ lang, theme, texts, defaults, save, reset 
   const [font, setFont] = useState(theme.font);
   const [hero, setHero] = useState<HeroStyle>(theme.heroStyle);
   const [image, setImage] = useState(theme.heroImage);
+  const [video, setVideo] = useState(theme.heroVideo);
   const [tx, setTx] = useState(texts);
   const [previewLang, setPreviewLang] = useState<"ar" | "en">(lang);
   const val = (f: string) => tx[textKey(f, previewLang)]?.trim() || defaults[textKey(f, previewLang)];
@@ -29,7 +31,7 @@ export default function ThemeEditor({ lang, theme, texts, defaults, save, reset 
     : hero === "glow" ? { backgroundImage: `radial-gradient(70% 80% at 50% 0%, color-mix(in srgb, ${c.sand} 30%, transparent), transparent 70%)` }
     : hero === "gradient" ? { backgroundImage: `radial-gradient(60% 70% at 85% 0%, color-mix(in srgb, ${c.sand} 16%, transparent), transparent 70%), radial-gradient(55% 60% at 10% 100%, color-mix(in srgb, color-mix(in srgb, ${c.ink} 45%, #6fa58c) 45%, transparent), transparent 70%)` }
     : {};
-  const heroNames: Record<HeroStyle, string> = { gradient: L ? "تدرّج" : "Gradient", glow: L ? "توهّج" : "Glow", solid: L ? "لون واحد" : "Solid", image: L ? "صورة" : "Image" };
+  const heroNames: Record<HeroStyle, string> = { gradient: L ? "تدرّج" : "Gradient", glow: L ? "توهّج" : "Glow", solid: L ? "لون واحد" : "Solid", image: L ? "صورة" : "Image", video: L ? "فيديو" : "Video" };
   const colorNames = { ink: L ? "اللون الأساسي (الداكن)" : "Main colour (dark)", sand: L ? "لون التمييز (الفاتح)" : "Accent colour (light)", stone: L ? "لون الخلفيات الهادئة" : "Soft background colour" };
   const fieldNames: Record<string, string> = { heroEyebrow: L ? "السطر الصغير فوق العنوان" : "Small line above the title", heroTitle: L ? "العنوان الرئيسي" : "Main headline", heroText: L ? "النص تحت العنوان" : "Text under the headline", ctaBusiness: L ? "زر البراندات" : "Brands button", ctaCreator: L ? "زر البلوقرز" : "Creators button" };
 
@@ -76,7 +78,7 @@ export default function ThemeEditor({ lang, theme, texts, defaults, save, reset 
 
         <section className="card space-y-4">
           <h2 className="h2 mb-0">{L ? "خلفية الواجهة الرئيسية" : "Homepage hero background"}</h2>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             {HERO_STYLES.map((h) => (
               <label key={h} className={`cursor-pointer rounded-xl border p-2 text-center text-sm ${hero === h ? "border-ink" : "border-ink/15"}`}>
                 <input type="radio" name="theme_hero_style" value={h} checked={hero === h} onChange={() => setHero(h)} className="sr-only" data-testid={`hero-${h}`} />
@@ -96,6 +98,11 @@ export default function ThemeEditor({ lang, theme, texts, defaults, save, reset 
             </div>
           )}
           {hero !== "image" && <input type="hidden" name="theme_hero_image_current" value={theme.heroImage} />}
+          <div className={hero === "video" ? "space-y-2 rounded-xl bg-stone/60 p-3" : "hidden"}>
+            <label className="label">{L ? "فيديو الخلفية (قصير وبدون صوت، حتى 50 ميجا)" : "Background video (short, no sound needed, up to 50 MB)"}</label>
+            <MediaUpload name="theme_hero_video" value={video} onChange={setVideo} kind="video" lang={lang} testId="hero-video-file" />
+            <p className="text-xs text-ink/55">{L ? "يشتغل تلقائياً ومكتوم ومكرر، مع طبقة داكنة فوقه." : "It plays automatically, muted and on repeat, with a dark layer over it."}</p>
+          </div>
         </section>
 
         <section className="card space-y-4">
@@ -141,13 +148,16 @@ export default function ThemeEditor({ lang, theme, texts, defaults, save, reset 
             <span className="rounded-full px-3 py-1 text-xs font-semibold" style={{ background: c.sand, color: c.ink }}>{previewLang === "ar" ? "إنشاء حساب" : "Sign up"}</span>
           </div>
           <div className="p-3">
-            <div className="rounded-2xl px-5 py-10 text-center" style={{ backgroundColor: c.ink, color: c.sand, ...heroBg }}>
+            <div className="relative overflow-hidden rounded-2xl px-5 py-10 text-center" style={{ backgroundColor: c.ink, color: c.sand, ...heroBg }}>
+              {hero === "video" && video && <><video src={video} className="absolute inset-0 h-full w-full object-cover" autoPlay muted loop playsInline /><div className="absolute inset-0 bg-black/55" /></>}
+              <div className="relative">
               <p className="text-[11px] opacity-75">{val("heroEyebrow")}</p>
               <p className="mt-2 text-3xl font-extrabold leading-tight text-white">{val("heroTitle")}</p>
               <p className="mx-auto mt-3 line-clamp-3 max-w-xs text-xs leading-relaxed opacity-80">{val("heroText")}</p>
               <div className="mx-auto mt-5 flex max-w-xs items-center gap-1 rounded-full bg-white p-1 text-start text-[11px] text-black/50">
                 <span className="flex-1 px-2">{previewLang === "ar" ? "ما نوع البلوقرز؟" : "What kind of influencers?"}</span>
                 <span className="rounded-full px-3 py-1.5 text-white" style={{ background: c.ink }}>{previewLang === "ar" ? "ابحث" : "Search"}</span>
+              </div>
               </div>
             </div>
             <div className="mt-3 rounded-2xl p-4" style={{ background: c.stone, color: c.ink }}>
