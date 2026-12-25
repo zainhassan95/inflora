@@ -1,4 +1,5 @@
 "use server";
+import { tidyArea, tidyNationality } from "@/lib/tidy";
 import { TERMS_VERSION } from "@/lib/terms";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -35,7 +36,7 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
       ? { company_name: v("company_name"), instagram: handle("instagram") }
       : {
           instagram: handle("instagram"), tiktok: handle("tiktok"), snapchat: handle("snapchat"),
-          age: v("age"), gender: v("gender"), nationality: v("nationality"), country: v("country"), area: v("area"),
+          age: v("age"), gender: v("gender"), nationality: tidyNationality(v("nationality")) ?? "", country: v("country"), area: tidyArea(v("area")) ?? "",
         };
   if (role === "business" && !extra.company_name) return { error: "companyName" };
   if (role === "blogger" && !extra.instagram && !extra.tiktok && !extra.snapchat) return { error: "needSocial" };

@@ -1,4 +1,5 @@
 "use server";
+import { tidyArea, tidyNationality } from "@/lib/tidy";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { requireMe, uploadMedia } from "@/lib/auth";
@@ -36,9 +37,9 @@ export async function saveBlogger(formData: FormData) {
     bio: str(formData, "bio") || null,
     age: (() => { const a = num(formData, "age"); return a != null && a >= 13 && a <= 99 ? Math.round(a) : null; })(),
     gender: ["female", "male"].includes(str(formData, "gender")) ? str(formData, "gender") : null,
-    nationality: str(formData, "nationality") || null,
+    nationality: tidyNationality(str(formData, "nationality")),
     country: str(formData, "country") || "Kuwait",
-    area: str(formData, "area") || null,
+    area: tidyArea(str(formData, "area")),
     niches,
     avg_views: num(formData, "avg_views"),
     engagement_rate: num(formData, "engagement_rate"),

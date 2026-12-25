@@ -1,4 +1,5 @@
 "use server";
+import { tidyNationality } from "@/lib/tidy";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, requireSuper } from "@/lib/auth";
@@ -34,7 +35,7 @@ export async function createAccount(formData: FormData) {
   if (role === "business") meta.company_name = str(formData, "company_name");
   else Object.assign(meta, {
     tiktok: h("tiktok"), snapchat: h("snapchat"), area: str(formData, "area"), gender: str(formData, "gender"),
-    age: str(formData, "age"), nationality: str(formData, "nationality"),
+    age: str(formData, "age"), nationality: tidyNationality(str(formData, "nationality")) ?? "",
     niches: formData.getAll("niches").map(String).filter((n) => (NICHES as readonly string[]).includes(n)),
   });
   const admin = getAdminClient();

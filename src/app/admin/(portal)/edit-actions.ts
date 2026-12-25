@@ -1,4 +1,5 @@
 "use server";
+import { tidyArea, tidyNationality } from "@/lib/tidy";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { sendApprovedEmail } from "@/lib/emails";
@@ -120,9 +121,9 @@ export async function updateInfluencer(id: string, formData: FormData) {
     bio: orNull(formData, "bio"),
     age: num(formData, "age"),
     gender: orNull(formData, "gender"),
-    nationality: orNull(formData, "nationality"),
+    nationality: tidyNationality(orNull(formData, "nationality")),
     country: orNull(formData, "country"),
-    area: orNull(formData, "area"),
+    area: tidyArea(orNull(formData, "area")),
     niches: formData.getAll("niches").map(String).filter((n) => (NICHES as readonly string[]).includes(n)),
     avg_views: num(formData, "avg_views"),
     engagement_rate: num(formData, "engagement_rate"),

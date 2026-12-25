@@ -1,3 +1,4 @@
+import NationalitySelect from "@/components/NationalitySelect";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { requireMe } from "@/lib/auth";
@@ -9,7 +10,7 @@ import { saveBlogger } from "./actions";
 export default async function BloggerOnboarding({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { supabase, user, profile } = await requireMe();
   if (profile.role !== "blogger") redirect("/dashboard");
-  const { t } = await getT();
+  const { t, lang } = await getT();
   const sp = await searchParams;
   const { data } = await (getAdminClient() ?? supabase).from("blogger_profiles").select(BLOGGER_SELECT_FULL).eq("user_id", user.id).maybeSingle();
   const b = data as BloggerFull | null;
@@ -46,7 +47,7 @@ export default async function BloggerOnboarding({ searchParams }: { searchParams
               <option value="">—</option><option value="female">{t("female")}</option><option value="male">{t("male")}</option>
             </select>
           </div>
-          <div><label className="label">{t("nationality")}</label><input className="input" name="nationality" defaultValue={b?.nationality ?? ""} /></div>
+          <div><label className="label">{t("nationality")}</label><NationalitySelect lang={lang} value={b?.nationality} /></div>
           <div><label className="label">{t("country")}</label><input className="input" name="country" defaultValue={b?.country ?? "Kuwait"} /></div>
           <div><label className="label">{t("area")}</label><input className="input" name="area" defaultValue={b?.area ?? ""} /></div>
         </div>

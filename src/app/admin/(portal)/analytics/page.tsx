@@ -1,3 +1,4 @@
+import { nationalityLabel, tidyArea } from "@/lib/tidy";
 import { requireAdmin } from "@/lib/auth";
 import { getT, NICHES } from "@/lib/i18n";
 import { BarList, ChartCard, ColumnChart, StatTile } from "@/components/Charts";
@@ -75,12 +76,12 @@ export default async function AdminAnalytics() {
         <ChartCard title={t("an_byPlatform")} note={t("an_approvedOnly")}>
           <BarList empty={empty} rows={[...platform.entries()].sort((a, b) => b[1].f - a[1].f).map(([k, v]) => ({ label: tl(`p_${k}`), value: v.f, display: compact(v.f), sub: `${v.n} ${t("adm_influencers")}` }))} />
         </ChartCard>
-        <ChartCard title={t("an_byArea")}><BarList empty={empty} rows={rowsOf(tally(liveInf, (b) => b.area).slice(0, 10))} /></ChartCard>
+        <ChartCard title={t("an_byArea")}><BarList empty={empty} rows={rowsOf(tally(liveInf, (b) => tidyArea(b.area)).slice(0, 10))} /></ChartCard>
         <ChartCard title={t("an_byAge")}>
           <BarList empty={empty} rows={["13–17", "18–24", "25–34", "35–44", "45+"].map((g) => ({ label: g, value: liveInf.filter((b) => ageGroup(b.age) === g).length }))} />
         </ChartCard>
         <ChartCard title={t("gender")}><BarList empty={empty} rows={rowsOf(tally(liveInf, (b) => b.gender), (k) => tl(k))} /></ChartCard>
-        <ChartCard title={t("nationality")}><BarList empty={empty} rows={rowsOf(tally(liveInf, (b) => b.nationality).slice(0, 8))} /></ChartCard>
+        <ChartCard title={t("nationality")}><BarList empty={empty} rows={rowsOf(tally(liveInf, (b) => nationalityLabel(b.nationality, lang) || null).slice(0, 8))} /></ChartCard>
       </div>
 
       <h2 className="h2">{t("an_leaders")}</h2>

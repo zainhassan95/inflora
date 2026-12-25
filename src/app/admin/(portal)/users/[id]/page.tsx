@@ -1,3 +1,4 @@
+import NationalitySelect from "@/components/NationalitySelect";
 import { getAdminClient } from "@/lib/supabase/admin";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -83,7 +84,7 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
             <F label={t("gender")}>
               <select name="gender" defaultValue={b?.gender ?? ""} className="input"><option value="">—</option><option value="female">{t("female")}</option><option value="male">{t("male")}</option></select>
             </F>
-            <F label={t("nationality")}><input name="nationality" defaultValue={b?.nationality ?? ""} className="input" /></F>
+            <F label={t("nationality")}><NationalitySelect lang={lang} value={b?.nationality} /></F>
             <F label={t("country")}><input name="country" defaultValue={b?.country ?? ""} className="input" /></F>
             <F label={t("area")}><input name="area" defaultValue={b?.area ?? ""} className="input" /></F>
             <F label={t("bio")} wide><textarea name="bio" defaultValue={b?.bio ?? ""} rows={3} className="input" /></F>

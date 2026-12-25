@@ -1,3 +1,4 @@
+import { areaKey, nationalityLabel, tidyArea, tidyNationality } from "@/lib/tidy";
 import Link from "next/link";
 import { requireAdmin, isSuper, type Profile } from "@/lib/auth";
 import { getT, NICHES } from "@/lib/i18n";
@@ -28,17 +29,21 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const norm = (v: unknown) => String(v ?? "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
   const uniq = (xs: (string | null | undefined)[]) => [...new Set(xs.filter((x): x is string => !!x && !!x.trim()).map((x) => x.trim()))].sort();
   const countries = uniq([...extra.values()].map((e) => e.country));
-  const areas = uniq([...extra.values()].map((e) => e.area));
-  const nationalities = uniq([...extra.values()].map((e) => e.nationality));
+  // One option per area / nationality, however people spelled it
+  const areaMap = new Map<string, string>();
+  for (const e of extra.values()) { const k = areaKey(e.area); if (k && !areaMap.has(k)) areaMap.set(k, tidyArea(e.area)!); }
+  const areas = [...areaMap.entries()].sort((a, b) => a[1].localeCompare(b[1], "ar"));
+  const natKeys = [...new Set([...extra.values()].map((e) => tidyNationality(e.nationality)).filter((x): x is string => !!x))];
+  const nationalities = natKeys.map((k) => [k, nationalityLabel(k, lang)] as const).sort((a, b) => a[1].localeCompare(b[1], lang));
   const q = norm(sp.q);
   const list = all.filter((p) => {
     const e = extra.get(p.id);
     if (sp.role && p.role !== sp.role) return false;
     if (sp.status && p.status !== sp.status) return false;
     if (sp.country && e?.country !== sp.country) return false;
-    if (sp.area && norm(e?.area) !== norm(sp.area)) return false;
+    if (sp.area && areaKey(e?.area) !== areaKey(sp.area)) return false;
     if (sp.gender && e?.gender !== sp.gender) return false;
-    if (sp.nationality && e?.nationality !== sp.nationality) return false;
+    if (sp.nationality && tidyNationality(e?.nationality) !== tidyNationality(sp.nationality)) return false;
     if (sp.niche && !e?.niches?.includes(sp.niche)) return false;
     if (sp.email === "unconfirmed" && !unconfirmed.has(p.id)) return false;
     if (sp.email === "confirmed" && unconfirmed.has(p.id)) return false;
@@ -109,7 +114,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </select>
           <select name="area" defaultValue={sp.area ?? ""} className="input">
             <option value="">{lang === "ar" ? "المنطقة: الكل" : "Area: All"}</option>
-            {areas.map((c) => <option key={c} value={c}>{c}</option>)}
+            {areas.map(([k, label]) => <option key={k} value={label}>{label}</option>)}
           </select>
           <select name="niche" defaultValue={sp.niche ?? ""} className="input">
             <option value="">{lang === "ar" ? "الاهتمام: الكل" : "Interest: All"}</option>
@@ -121,7 +126,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </select>
           <select name="nationality" defaultValue={sp.nationality ?? ""} className="input">
             <option value="">{lang === "ar" ? "الجنسية: الكل" : "Nationality: All"}</option>
-            {nationalities.map((c) => <option key={c} value={c}>{c}</option>)}
+            {nationalities.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
           </select>
           <div className="flex gap-2 lg:col-span-5">
             <button className="btn" data-testid="apply-filters">{t("search")}</button>

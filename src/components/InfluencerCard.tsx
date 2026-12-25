@@ -1,3 +1,4 @@
+import { nationalityLabel, tidyArea } from "@/lib/tidy";
 import type { BloggerFull } from "./BloggerCard";
 
 type L = Record<string, string>;
@@ -9,8 +10,9 @@ function compact(n: number) {
 /** Everything a business needs to judge an influencer at a glance. Works in server and client components. */
 export default function InfluencerCard({ b, L, action, selected = false }: { b: BloggerFull; L: L; action?: React.ReactNode; selected?: boolean }) {
   const total = b.blogger_socials.reduce((s, x) => s + (x.followers || 0), 0);
-  const facts = [b.age ? `${b.age} ${L.years}` : null, b.gender ? L[b.gender] : null, b.nationality].filter(Boolean);
-  const place = [b.area, b.country].filter(Boolean).join("، ");
+  const ar = /[\u0600-\u06FF]/.test(L.years ?? "");
+  const facts = [b.age ? `${b.age} ${L.years}` : null, b.gender ? L[b.gender] : null, b.nationality ? nationalityLabel(b.nationality, ar ? "ar" : "en") : null].filter(Boolean);
+  const place = [tidyArea(b.area), b.country].filter(Boolean).join("، ");
   return (
     <div className={`flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition ${selected ? "border-ink ring-2 ring-ink/15" : "border-ink/10"}`} data-card={b.user_id}>
       <div className="flex gap-4 p-4">

@@ -1,4 +1,5 @@
 "use client";
+import { NATIONALITY_LIST } from "@/lib/tidy";
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { signup, type AuthState } from "./actions";
@@ -8,7 +9,6 @@ import TermsCheckbox from "@/components/TermsCheckbox";
 
 type T = Record<string, string>;
 const COUNTRIES: [string, string][] = [["Kuwait", "الكويت"], ["Saudi Arabia", "السعودية"], ["UAE", "الإمارات"], ["Qatar", "قطر"], ["Bahrain", "البحرين"], ["Oman", "عُمان"]];
-const NATIONALITIES = ["Kuwaiti", "Saudi", "Emirati", "Qatari", "Bahraini", "Omani", "Egyptian", "Lebanese", "Syrian", "Jordanian", "Indian", "Filipino"];
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <div><label className="label">{label}</label>{children}</div>;
@@ -126,8 +126,10 @@ export function SignupForm({ t, role: initialRole, niches }: { t: T; role: strin
             </Field>
           </div>
           <Field label={t.nationality}>
-            <input className="input" name="nationality" list="nationalities" required />
-            <datalist id="nationalities">{NATIONALITIES.map((n) => <option key={n} value={n} />)}</datalist>
+            <select className="input" name="nationality" required defaultValue="" data-testid="nationality-select">
+              <option value="" disabled>{t.choose}</option>
+              {NATIONALITY_LIST.map((n) => <option key={n.key} value={n.key}>{t.lang === "ar" ? n.ar : n.en}</option>)}
+            </select>
           </Field>
           <fieldset>
             <legend className="label">{t.currentLocation}</legend>
