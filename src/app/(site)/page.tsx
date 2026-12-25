@@ -6,7 +6,7 @@ import { getAdminClient } from "@/lib/supabase/admin";
 import { getHomeContent } from "@/lib/home-content";
 import { getSettings } from "@/lib/settings";
 import { TEXT_FIELDS, heroClass, heroStyleAttr, readTheme, textKey } from "@/lib/theme";
-import { mediaUrl, readFeatures, readGallery, readPackages } from "@/lib/site-media";
+import { cardsMode, mediaUrl, readCards, readFeatures, readGallery, readPackages } from "@/lib/site-media";
 import SiteMedia from "@/components/SiteMedia";
 import Icon from "@/components/Icon";
 import SocialIcon from "@/components/SocialIcon";
@@ -20,7 +20,6 @@ function Title({ children, light = false }: { children: React.ReactNode; light?:
 }
 
 const CHIPS = ["food", "beauty", "fashion", "lifestyle", "fitness", "travel", "tech", "family"];
-const FEATURED = ["food", "beauty", "fashion", "lifestyle"];
 const TONES = ["bg-[#e8dcc6] text-ink", "bg-[#d8c8d0] text-ink", "bg-[#2f3d37] text-cream", "bg-[#c9d3c4] text-ink"];
 const ICON: Record<string, string> = { food: "food", beauty: "spark", fashion: "bag", lifestyle: "heart" };
 
@@ -67,7 +66,9 @@ export default async function Home() {
   const bizMedia = mediaUrl(settings, "media_biz"), creatorMedia = mediaUrl(settings, "media_creator");
   // A failed read is not cached (it throws); the page still renders without the numbers or cards.
   const [counts, people] = await Promise.all([influencerCounts().catch(() => ({} as Record<string, number>)), featuredInfluencers().catch(() => [] as Featured[])]);
-  const fillers = FEATURED.slice(0, Math.max(0, 4 - people.length));
+  const cards = readCards(settings, NICHES);
+  const shownPeople = cardsMode(settings) === "cards" ? [] : people;
+  const fillers = cards.slice(0, Math.max(0, 4 - shownPeople.length));
   const num = (n: number) => (lang === "ar" ? n.toLocaleString("ar-EG") : String(n));
 
   return (
@@ -101,7 +102,7 @@ export default async function Home() {
           </div>
 
           <div className="mx-auto mt-12 grid max-w-6xl grid-cols-2 gap-3 md:grid-cols-4">
-            {people.map((f) => (
+            {shownPeople.map((f) => (
               <Link key={f.id} href="/search" className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-ink-soft text-start" data-testid="influencer-card">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={f.avatar} alt={f.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
@@ -117,12 +118,19 @@ export default async function Home() {
                 </span>
               </Link>
             ))}
-            {fillers.map((n, i) => (
-              <Link key={n} href={`/search?interest=${n}`} className={`group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl p-4 text-start transition hover:-translate-y-1 ${TONES[i]}`}>
+            {fillers.map(({ niche: n, image }, i) => (
+              <Link key={`${n}-${i}`} href={`/search?interest=${n}`} data-testid="interest-card" className={`group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl p-4 text-start transition hover:-translate-y-1 [&>*]:relative ${image ? "text-white" : TONES[i]}`}>
+                {image && (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={image} alt="" loading="lazy" className="!absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <span className="!absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                  </>
+                )}
                 <span className="w-fit rounded-full bg-black/25 px-2.5 py-1 text-xs text-white backdrop-blur">
                   {counts[n] ? `${num(counts[n])} ${lang === "ar" ? "بلوقر" : counts[n] === 1 ? "influencer" : "influencers"}` : lang === "ar" ? "جديد" : "New"}
                 </span>
-                <Icon name={ICON[n] ?? "spark"} className="mx-auto h-16 w-16 opacity-80 transition group-hover:scale-110" />
+                {image ? <span /> : <Icon name={ICON[n] ?? "spark"} className="mx-auto h-16 w-16 opacity-80 transition group-hover:scale-110" />}
                 <span>
                   <span className="block text-lg font-semibold leading-tight">{t(`n_${n}`)}</span>
                   <span className="text-xs opacity-75">{lang === "ar" ? "اختر وأرسل الدعوات ←" : "Pick and invite →"}</span>

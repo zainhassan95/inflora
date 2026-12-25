@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { requireMe } from "@/lib/auth";
 import { trackServer } from "@/lib/tracking";
-import { NICHES, PLATFORMS, SERVICES } from "@/lib/i18n";
+import { NICHES, PLATFORMS, SERVICES, getLang } from "@/lib/i18n";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const pick = (f: FormData, k: string, allowed: readonly string[]) => f.getAll(k).map(String).filter((x) => allowed.includes(x));
@@ -82,4 +82,37 @@ export async function cancelInvite(inviteId: string) {
   const { supabase } = await requireMe();
   await supabase.from("campaign_invites").update({ status: "cancelled" }).eq("id", inviteId);
   revalidatePath("/campaigns", "layout");
+}
+
+/* ---------- Content the influencer posted ---------- */
+const MEDIA = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/`;
+
+export async function submitContent(inviteId: string, formData: FormData): Promise<{ error?: string; ok?: boolean }> {
+  const { supabase, user } = await requireMe();
+  const ar = (await getLang()) === "ar";
+  const links = String(formData.get("links") ?? "").split(/\s+/).map((l) => l.trim()).filter(Boolean);
+  if (links.some((l) => !/^https?:\/\/[^\s<>"']+$/i.test(l))) return { error: ar ? "كل رابط لازم يبدأ بـ https://" : "Each link must start with https://" };
+  let files: string[] = [];
+  try { files = JSON.parse(String(formData.get("files") || "[]")); } catch { files = []; }
+  // Only files this influencer uploaded to our storage.
+  if (!Array.isArray(files) || files.some((f) => typeof f !== "string" || !f.startsWith(`${MEDIA}${user.id}/`))) return { error: ar ? "ارفع الملفات من جديد." : "Please upload the files again." };
+  if (!links.length && !files.length) return { error: ar ? "أضف رابط منشورك أو ارفع صورة أو فيديو." : "Add a link to your post or upload a photo or video." };
+  if (links.length + files.length > 20) return { error: ar ? "الحد 20 رابطاً وملفاً." : "Up to 20 links and files." };
+  const { data: inv } = await supabase.from("campaign_invites").select("campaign_id").eq("id", inviteId).single();
+  const { error } = await supabase.from("campaign_submissions").insert({
+    invite_id: inviteId, links, files, note: String(formData.get("note") ?? "").trim().slice(0, 1000) || null,
+    campaign_id: inv?.campaign_id, influencer_id: user.id, owner_id: user.id, // replaced by the database from the invite
+  });
+  if (error) return { error: ar ? "ما قدرنا نرسل المحتوى. تأكد أنك قبلت الدعوة." : "Couldn't send the content. Make sure you accepted the invitation." };
+  revalidatePath("/campaigns", "layout");
+  revalidatePath("/dashboard");
+  return { ok: true };
+}
+
+export async function reviewSubmission(id: string, decision: "approved" | "changes_requested", formData: FormData) {
+  const { supabase } = await requireMe();
+  const feedback = String(formData.get("feedback") ?? "").trim().slice(0, 1000) || null;
+  await supabase.from("campaign_submissions").update({ status: decision, feedback }).eq("id", id);
+  revalidatePath("/campaigns", "layout");
+  revalidatePath("/dashboard");
 }

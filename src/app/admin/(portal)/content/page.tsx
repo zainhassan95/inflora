@@ -1,7 +1,8 @@
 import { requireSuper } from "@/lib/auth";
 import { getLang } from "@/lib/i18n";
 import { getSettings } from "@/lib/settings";
-import { mediaUrl, readGallery, readPackages } from "@/lib/site-media";
+import { cardsMode, mediaUrl, readCards, readGallery, readPackages } from "@/lib/site-media";
+import { NICHES, t } from "@/lib/i18n";
 import AdminNotice from "../AdminNotice";
 import ContentEditor from "./ContentEditor";
 import { saveContent } from "./actions";
@@ -23,6 +24,7 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
         lang={lang}
         save={saveContent}
         initial={{
+          cards: readCards(s, NICHES), cardsMode: cardsMode(s), niches: NICHES.map((n) => ({ key: n, label: t(lang, `n_${n}`) })),
           packages: readPackages(s),
           features_ar: s.pricing_features_ar ?? "", features_en: s.pricing_features_en ?? "",
           gallery: readGallery(s), gallery_title_ar: s.gallery_title_ar ?? "", gallery_title_en: s.gallery_title_en ?? "",

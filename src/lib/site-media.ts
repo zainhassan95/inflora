@@ -31,7 +31,17 @@ export function readGallery(s: Settings): GalleryItem[] {
   return Array.isArray(list) ? list.filter((g) => isMediaUrl(g?.url)).map((g) => ({ url: g.url, caption_ar: String(g.caption_ar ?? ""), caption_en: String(g.caption_en ?? "") })).slice(0, 24) : [];
 }
 
+export type HomeCard = { niche: string; image: string };
+export const DEFAULT_CARDS: HomeCard[] = ["food", "beauty", "fashion", "lifestyle"].map((niche) => ({ niche, image: "" }));
+export function readCards(s: Settings, niches: readonly string[]): HomeCard[] {
+  const list = json<HomeCard[]>(s.home_cards);
+  if (!Array.isArray(list) || list.length !== 4) return DEFAULT_CARDS;
+  return list.map((c, i) => ({ niche: niches.includes(c?.niche) ? c.niche : DEFAULT_CARDS[i].niche, image: isMediaUrl(c?.image) ? c.image : "" }));
+}
+/** "auto": real influencer photos take the cards' place once there are some. "cards": always show the four cards. */
+export const cardsMode = (s: Settings) => (s.home_cards_mode === "cards" ? "cards" : "auto");
+
 export const mediaUrl = (s: Settings, key: string) => (isMediaUrl(s[key]) ? s[key] : "");
 
 /** Keys the "Images & prices" page saves. */
-export const CONTENT_KEYS = ["pricing_packages", "pricing_features_ar", "pricing_features_en", "home_gallery", "gallery_title_ar", "gallery_title_en", "media_biz", "media_creator"];
+export const CONTENT_KEYS = ["home_cards", "home_cards_mode", "pricing_packages", "pricing_features_ar", "pricing_features_en", "home_gallery", "gallery_title_ar", "gallery_title_en", "media_biz", "media_creator"];

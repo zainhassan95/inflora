@@ -6,6 +6,8 @@ import { Avatar } from "@/components/BloggerCard";
 import LiveRefresh from "@/components/LiveRefresh";
 import SubmitButton from "@/components/SubmitButton";
 import { cancelInvite, respondInvite } from "../actions";
+import SubmitContentForm from "@/components/content/SubmitContentForm";
+import { SubmissionCard, contentLabel, contentTone, type Submission } from "@/components/content/Submissions";
 
 type Campaign = {
   id: string; owner_id: string; title: string; niches: string[]; platforms: string[]; content_types: string[]; deliverables: string | null;
@@ -36,10 +38,13 @@ export default async function CampaignPage({ params, searchParams }: { params: P
   const isOwner = c.owner_id === user.id;
   const canSeeBoard = isOwner || isAdmin(profile);
 
-  const [{ data: fileRows }, { data: invites }] = await Promise.all([
+  const [{ data: fileRows }, { data: invites }, { data: subRows }] = await Promise.all([
     supabase.from("campaign_files").select("id, path, name, mime, size_bytes").eq("campaign_id", id).order("created_at"),
     supabase.from("campaign_invites").select("id, influencer_id, status, responded_at").eq("campaign_id", id).order("created_at"),
+    supabase.from("campaign_submissions").select("id, influencer_id, links, files, note, status, feedback, created_at").eq("campaign_id", id).order("created_at", { ascending: false }),
   ]);
+  const subs = (subRows ?? []) as Submission[];
+  const L = lang === "ar";
   const paths = (fileRows ?? []).map((f) => f.path);
   const signed = paths.length ? (await supabase.storage.from("campaign-files").createSignedUrls(paths, 60 * 60)).data ?? [] : [];
   const urlFor = (p: string) => signed.find((s) => s.path === p)?.signedUrl;
@@ -92,6 +97,33 @@ export default async function CampaignPage({ params, searchParams }: { params: P
             </div>
           )}
         </div>
+      )}
+
+      {/* Influencer: send the content after accepting */}
+      {myInvite?.status === "accepted" && (() => {
+        const own = subs.filter((x) => x.influencer_id === user.id);
+        const latest = own[0];
+        return (
+          <section className="space-y-3" data-testid="my-content">
+            <h2 className="h2 mb-0">{L ? "محتواك لهذه الحملة" : "Your content for this campaign"}</h2>
+            {(!latest || latest.status === "changes_requested") && <SubmitContentForm inviteId={myInvite.id} lang={lang} again={!!latest} />}
+            {own.map((x) => <SubmissionCard key={x.id} s={x} L={L} />)}
+          </section>
+        );
+      })()}
+
+      {/* Owner: content the influencers sent */}
+      {canSeeBoard && (
+        <section className="card space-y-3" data-testid="content-board">
+          <div className="flex items-center justify-between">
+            <h2 className="h2 mb-0">{L ? "المحتوى من البلوقرز" : "Content from influencers"}</h2>
+            <LiveRefresh table="campaign_submissions" filter={`campaign_id=eq.${c.id}`} label={t("live")} />
+          </div>
+          {!subs.length && <p className="text-sm text-ink/60">{L ? "لما يقبل البلوقرز وينشرون، يرسلون روابط منشوراتهم وصورهم هنا وتقدر تعتمدها أو تطلب تعديل." : "Once influencers accept and post, they send their links and screenshots here, and you can approve them or ask for a change."}</p>}
+          <div className="grid gap-3 lg:grid-cols-2">
+            {subs.map((x) => <SubmissionCard key={x.id} s={x} L={L} name={people[x.influencer_id]?.display_name} canReview={isOwner || isAdmin(profile)} />)}
+          </div>
+        </section>
       )}
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -175,6 +207,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
                   <Avatar url={p?.avatar_url ?? null} name={p?.display_name ?? "?"} size={40} />
                   <Link href={`/bloggers/${i.influencer_id}`} className="flex-1 font-medium hover:underline">{p?.display_name}</Link>
                   <span className={`chip ${statusTone[i.status]}`} data-testid="invite-status">{t(`is_${i.status}`)}</span>
+                  {(() => { const last = subs.find((x) => x.influencer_id === i.influencer_id); return last ? <span className={`chip ${contentTone[last.status]}`}>{L ? "المحتوى: " : "Content: "}{contentLabel(last.status, L)}</span> : null; })()}
                   {isOwner && i.status === "pending" && (
                     <form action={cancelInvite.bind(null, i.id)}><SubmitButton className="btn-ghost text-xs">{t("cancelInvite")}</SubmitButton></form>
                   )}

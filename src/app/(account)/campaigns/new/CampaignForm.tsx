@@ -266,7 +266,7 @@ export default function CampaignForm({
       </Section>
 
       {/* Sticky bar with the selection and the publish button */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-white/95 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-white/95 backdrop-blur md:start-64">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0 text-sm">
             <span className="font-medium">{t.selectedCount}: {selected.length}</span>

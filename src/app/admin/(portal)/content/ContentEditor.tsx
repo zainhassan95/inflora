@@ -2,12 +2,13 @@
 import { useState } from "react";
 import SubmitButton from "@/components/SubmitButton";
 import MediaUpload from "@/components/MediaUpload";
-import type { GalleryItem, Package } from "@/lib/site-media";
+import type { GalleryItem, HomeCard, Package } from "@/lib/site-media";
 
-type Initial = { packages: Package[]; features_ar: string; features_en: string; gallery: GalleryItem[]; gallery_title_ar: string; gallery_title_en: string; media_biz: string; media_creator: string };
+type Initial = { cards: HomeCard[]; cardsMode: "auto" | "cards"; niches: { key: string; label: string }[]; packages: Package[]; features_ar: string; features_en: string; gallery: GalleryItem[]; gallery_title_ar: string; gallery_title_en: string; media_biz: string; media_creator: string };
 
 export default function ContentEditor({ lang, initial, save }: { lang: "ar" | "en"; initial: Initial; save: (f: FormData) => Promise<void> }) {
   const L = lang === "ar";
+  const [cards, setCards] = useState(initial.cards);
   const [packages, setPackages] = useState(initial.packages);
   const [gallery, setGallery] = useState(initial.gallery);
   const [biz, setBiz] = useState(initial.media_biz);
@@ -20,6 +21,27 @@ export default function ContentEditor({ lang, initial, save }: { lang: "ar" | "e
   return (
     <form action={save} className="space-y-6">
       <input type="hidden" name="pricing_packages" value={JSON.stringify(packages)} />
+      <input type="hidden" name="home_cards" value={JSON.stringify(cards)} />
+
+      {/* Homepage cards */}
+      <section className="card space-y-4" data-testid="cards-editor">
+        <div><h2 className="h2 mb-0">{L ? "بطاقات الواجهة الرئيسية" : "Homepage cards"}</h2><p className="text-sm text-ink/60">{L ? "الأربع بطاقات تحت البحث في أعلى الصفحة الرئيسية. اختر الاهتمام لكل بطاقة وارفع صورة لها (بدون صورة تظهر أيقونة)." : "The four cards under the search at the top of the homepage. Choose an interest for each card and upload an image (without one, an icon shows)."}</p></div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {cards.map((c, i) => (
+            <div key={i} className="space-y-2 rounded-xl border border-ink/10 p-3" data-testid={`card-${i}`}>
+              <label className="label">{L ? `البطاقة ${i + 1}` : `Card ${i + 1}`}</label>
+              <select value={c.niche} onChange={(e) => setCards(cards.map((x, j) => (j === i ? { ...x, niche: e.target.value } : x)))} className="input" data-testid={`card-niche-${i}`}>
+                {initial.niches.map((n) => <option key={n.key} value={n.key}>{n.label}</option>)}
+              </select>
+              <MediaUpload value={c.image} kind="image" lang={lang} testId={`card-image-${i}`} onChange={(url) => setCards(cards.map((x, j) => (j === i ? { ...x, image: url } : x)))} />
+            </div>
+          ))}
+        </div>
+        <fieldset className="space-y-2 rounded-xl bg-stone/60 p-3 text-sm">
+          <label className="flex items-start gap-2"><input type="radio" name="home_cards_mode" value="auto" defaultChecked={initial.cardsMode === "auto"} className="mt-1 accent-ink" /><span>{L ? "تلقائي: لما ينضم بلوقرز بصور، تظهر صورهم مكان البطاقات" : "Automatic: once influencers with photos join, their photos take the cards' place"}</span></label>
+          <label className="flex items-start gap-2"><input type="radio" name="home_cards_mode" value="cards" defaultChecked={initial.cardsMode === "cards"} className="mt-1 accent-ink" data-testid="cards-always" /><span>{L ? "اعرض بطاقاتي دائماً" : "Always show my cards"}</span></label>
+        </fieldset>
+      </section>
       <input type="hidden" name="home_gallery" value={JSON.stringify(gallery.filter((g) => g.url))} />
 
       {/* Prices */}

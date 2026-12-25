@@ -1,1 +1,1 @@
-export { default } from "@/app/(site)/notifications/page";
+export { default } from "@/app/(account)/notifications/page";
