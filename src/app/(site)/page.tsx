@@ -68,7 +68,8 @@ export default async function Home() {
   const [counts, people] = await Promise.all([influencerCounts().catch(() => ({} as Record<string, number>)), featuredInfluencers().catch(() => [] as Featured[])]);
   const cards = readCards(settings, NICHES);
   const shownPeople = cardsMode(settings) === "cards" ? [] : people;
-  const fillers = cards.slice(0, Math.max(0, 4 - shownPeople.length));
+  // "Always show my cards": every card (up to 8). Automatic: cards only fill the first row until influencers with photos join.
+  const fillers = cardsMode(settings) === "cards" ? cards : cards.slice(0, Math.max(0, 4 - shownPeople.length));
   const num = (n: number) => (lang === "ar" ? n.toLocaleString("ar-EG") : String(n));
 
   return (
@@ -119,7 +120,7 @@ export default async function Home() {
               </Link>
             ))}
             {fillers.map(({ niche: n, image }, i) => (
-              <Link key={`${n}-${i}`} href={`/search?interest=${n}`} data-testid="interest-card" className={`group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl p-4 text-start transition hover:-translate-y-1 [&>*]:relative ${image ? "text-white" : TONES[i]}`}>
+              <Link key={`${n}-${i}`} href={`/search?interest=${n}`} data-testid="interest-card" className={`group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl p-4 text-start transition hover:-translate-y-1 [&>*]:relative ${image ? "text-white" : TONES[i % TONES.length]}`}>
                 {image && (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}

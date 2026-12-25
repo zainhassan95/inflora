@@ -25,11 +25,14 @@ export default function ContentEditor({ lang, initial, save }: { lang: "ar" | "e
 
       {/* Homepage cards */}
       <section className="card space-y-4" data-testid="cards-editor">
-        <div><h2 className="h2 mb-0">{L ? "بطاقات الواجهة الرئيسية" : "Homepage cards"}</h2><p className="text-sm text-ink/60">{L ? "الأربع بطاقات تحت البحث في أعلى الصفحة الرئيسية. اختر الاهتمام لكل بطاقة وارفع صورة لها (بدون صورة تظهر أيقونة)." : "The four cards under the search at the top of the homepage. Choose an interest for each card and upload an image (without one, an icon shows)."}</p></div>
+        <div><h2 className="h2 mb-0">{L ? "بطاقات الواجهة الرئيسية" : "Homepage cards"}</h2><p className="text-sm text-ink/60">{L ? "البطاقات تحت البحث في أعلى الصفحة الرئيسية (من ١ إلى ٨، كل ٤ في صف). اختر الاهتمام لكل بطاقة وارفع صورة لها (بدون صورة تظهر أيقونة)." : "The cards under the search at the top of the homepage (1 to 8, four per row). Choose an interest for each card and upload an image (without one, an icon shows)."}</p></div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {cards.map((c, i) => (
             <div key={i} className="space-y-2 rounded-xl border border-ink/10 p-3" data-testid={`card-${i}`}>
-              <label className="label">{L ? `البطاقة ${i + 1}` : `Card ${i + 1}`}</label>
+              <div className="flex items-center justify-between">
+                <label className="label mb-0">{L ? `البطاقة ${i + 1}` : `Card ${i + 1}`}</label>
+                {cards.length > 1 && <button type="button" className="text-xs text-red-700 underline" data-testid={`remove-card-${i}`} onClick={() => setCards(cards.filter((_, j) => j !== i))}>{L ? "حذف" : "Remove"}</button>}
+              </div>
               <select value={c.niche} onChange={(e) => setCards(cards.map((x, j) => (j === i ? { ...x, niche: e.target.value } : x)))} className="input" data-testid={`card-niche-${i}`}>
                 {initial.niches.map((n) => <option key={n.key} value={n.key}>{n.label}</option>)}
               </select>
@@ -37,6 +40,11 @@ export default function ContentEditor({ lang, initial, save }: { lang: "ar" | "e
             </div>
           ))}
         </div>
+        {cards.length < 8 && (
+          <button type="button" className="btn-outline" data-testid="add-card" onClick={() => setCards([...cards, { niche: initial.niches.find((n) => !cards.some((c) => c.niche === n.key))?.key ?? initial.niches[0].key, image: "" }])}>
+            + {L ? "إضافة بطاقة" : "Add card"}
+          </button>
+        )}
         <fieldset className="space-y-2 rounded-xl bg-stone/60 p-3 text-sm">
           <label className="flex items-start gap-2"><input type="radio" name="home_cards_mode" value="auto" defaultChecked={initial.cardsMode === "auto"} className="mt-1 accent-ink" /><span>{L ? "تلقائي: لما ينضم بلوقرز بصور، تظهر صورهم مكان البطاقات" : "Automatic: once influencers with photos join, their photos take the cards' place"}</span></label>
           <label className="flex items-start gap-2"><input type="radio" name="home_cards_mode" value="cards" defaultChecked={initial.cardsMode === "cards"} className="mt-1 accent-ink" data-testid="cards-always" /><span>{L ? "اعرض بطاقاتي دائماً" : "Always show my cards"}</span></label>

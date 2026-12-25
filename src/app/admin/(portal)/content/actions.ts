@@ -3,7 +3,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireSuper } from "@/lib/auth";
 import { SETTINGS_TAG } from "@/lib/settings";
-import { isMediaUrl, type GalleryItem, type HomeCard, type Package } from "@/lib/site-media";
+import { MAX_CARDS, isMediaUrl, type GalleryItem, type HomeCard, type Package } from "@/lib/site-media";
 import { NICHES } from "@/lib/i18n";
 
 const back = (q: string): never => redirect(`/admin/content?${q}`);
@@ -15,7 +15,7 @@ export async function saveContent(formData: FormData) {
 
   let packages: Package[] = [], gallery: GalleryItem[] = [], cards: HomeCard[] = [];
   try { packages = JSON.parse(get("pricing_packages") || "[]"); gallery = JSON.parse(get("home_gallery") || "[]"); cards = JSON.parse(get("home_cards") || "[]"); } catch { fail("Something went wrong reading the form."); }
-  if (cards.length !== 4 || cards.some((c) => !(NICHES as readonly string[]).includes(c.niche) || (c.image && !isMediaUrl(c.image)))) fail("Each homepage card needs an interest; upload card images again.");
+  if (cards.length < 1 || cards.length > MAX_CARDS || cards.some((c) => !(NICHES as readonly string[]).includes(c.niche) || (c.image && !isMediaUrl(c.image)))) fail("Each homepage card needs an interest; upload card images again.");
   packages = packages.map((p) => ({ n: Math.round(Number(p.n)), price: Number(p.price), popular: !!p.popular }));
   if (!packages.length || packages.length > 6) fail("Add between 1 and 6 packages.");
   if (packages.some((p) => !(p.n > 0) || !(p.price >= 0) || p.price > 100000)) fail("Each package needs a number of influencers and a price.");

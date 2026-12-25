@@ -32,13 +32,14 @@ export function readGallery(s: Settings): GalleryItem[] {
 }
 
 export type HomeCard = { niche: string; image: string };
+export const MAX_CARDS = 8;
 export const DEFAULT_CARDS: HomeCard[] = ["food", "beauty", "fashion", "lifestyle"].map((niche) => ({ niche, image: "" }));
 export function readCards(s: Settings, niches: readonly string[]): HomeCard[] {
   const list = json<HomeCard[]>(s.home_cards);
-  if (!Array.isArray(list) || list.length !== 4) return DEFAULT_CARDS;
-  return list.map((c, i) => ({ niche: niches.includes(c?.niche) ? c.niche : DEFAULT_CARDS[i].niche, image: isMediaUrl(c?.image) ? c.image : "" }));
+  if (!Array.isArray(list) || !list.length) return DEFAULT_CARDS;
+  return list.slice(0, MAX_CARDS).filter((c) => niches.includes(c?.niche)).map((c) => ({ niche: c.niche, image: isMediaUrl(c?.image) ? c.image : "" }));
 }
-/** "auto": real influencer photos take the cards' place once there are some. "cards": always show the four cards. */
+/** "auto": real influencer photos take the cards' place once there are some. "cards": always show the cards (up to 8). */
 export const cardsMode = (s: Settings) => (s.home_cards_mode === "cards" ? "cards" : "auto");
 
 export const mediaUrl = (s: Settings, key: string) => (isMediaUrl(s[key]) ? s[key] : "");
