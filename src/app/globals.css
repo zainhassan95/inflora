@@ -23,7 +23,7 @@ b, strong, .font-medium { font-weight: 500; }
   .btn-outline-light { @apply inline-flex items-center justify-center rounded-full border border-sand/60 px-5 py-2 text-sm font-medium text-sand transition hover:bg-sand hover:text-ink cursor-pointer; }
   .btn-ghost { @apply inline-flex items-center rounded-full px-3 py-1.5 text-sm transition hover:bg-black/5 cursor-pointer; }
   .card { @apply rounded-2xl border border-ink/10 bg-white p-5; }
-  .input { @apply w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-ink; }
+  .input { @apply w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-base outline-none focus:border-ink sm:text-sm; }
   .label { @apply mb-1 block text-sm font-medium; }
   .hero-gradient {
     background-color: #1a2320;
@@ -40,3 +40,6 @@ b, strong, .font-medium { font-weight: 500; }
 
 body { overflow-x: clip; }
 .full-bleed { width: 100vw; margin-inline-start: calc(50% - 50vw); }
+
+/* iPhone zooms into any field with text under 16px: keep every field at 16px on phones */
+@media (max-width: 639px) { input, select, textarea { font-size: 16px !important; } }
