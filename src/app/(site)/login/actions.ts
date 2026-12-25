@@ -8,13 +8,14 @@ import { NICHES } from "@/lib/i18n";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { after } from "next/server";
 import { trackServer } from "@/lib/tracking";
-import { surelyWrong } from "@/lib/email-typo";
+import { suggestEmail, surelyWrong } from "@/lib/email-typo";
 
 export type AuthState = { error?: string; message?: string; email?: string } | undefined;
 
 export async function login(_: AuthState, formData: FormData): Promise<AuthState> {
   const supabase = await createClient();
   const email = String(formData.get("email") || "").trim();
+  if (surelyWrong(email)) return { error: "errEmailTypo", email: suggestEmail(email) ?? undefined };
   const { error } = await supabase.auth.signInWithPassword({ email, password: String(formData.get("password") || "") });
   if (error) {
     const m = error.message.toLowerCase();

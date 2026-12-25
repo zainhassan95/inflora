@@ -12,8 +12,8 @@ export function EmailInput({ didYouMean }: { didYouMean: string }) {
         onChange={(e) => { setValue(e.target.value); if (hint) setHint(suggestEmail(e.target.value)); }}
         onBlur={() => setHint(suggestEmail(value))} />
       {hint && (
-        <button type="button" className="mt-1 text-sm text-amber-800" data-testid="email-suggestion" onClick={() => { setValue(hint); setHint(null); }}>
-          {didYouMean} <span dir="ltr" className="font-semibold underline">{hint}</span>؟
+        <button type="button" className="mt-1 block text-start text-sm text-red-700" data-testid="email-suggestion" onClick={() => { setValue(hint); setHint(null); }}>
+          ⚠️ {didYouMean} <span dir="ltr" className="font-semibold underline">{hint}</span>؟
         </button>
       )}
     </>

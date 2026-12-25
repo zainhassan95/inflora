@@ -1,4 +1,5 @@
 "use client";
+import { EmailInput } from "./EmailInput";
 import { useActionState } from "react";
 import Link from "next/link";
 import { login, type AuthState } from "./actions";
@@ -11,7 +12,7 @@ export function LoginForm({ t }: { t: T }) {
   return (
     <>
     <form action={action} className="space-y-4">
-      <div><label className="label">{t.email}</label><input className="input" name="email" type="email" required dir="ltr" /></div>
+      <div><label className="label">{t.email}</label><EmailInput didYouMean={t.didYouMean} /></div>
       <div><label className="label">{t.password}</label><input className="input" name="password" type="password" required dir="ltr" /></div>
       <p className="-mt-2 text-end text-xs"><Link className="text-ink/60 underline" href="/forgot-password">{t.forgot}</Link></p>
       {state?.error && <p className="text-sm text-red-700" data-testid="login-error">{t[state.error] ?? state.error}</p>}
