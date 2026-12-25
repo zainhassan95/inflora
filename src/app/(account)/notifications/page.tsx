@@ -19,9 +19,9 @@ export default async function Notifications() {
   const statusOf = Object.fromEntries((accounts ?? []).map((a) => [a.id, a.status as Profile["status"]]));
 
   const hrefOf = (n: { type: string; data: Record<string, string> | null }) =>
-    n.type === "new_account" ? `/admin/users/${n.data?.user_id}` : n.type === "support_message" ? `/admin/messages?t=${n.data?.thread_id}` : n.type === "support_reply" ? "/dashboard?chat=open" : n.data?.campaign_id ? `/campaigns/${n.data.campaign_id}` : "/dashboard";
+    n.type === "new_account" || n.type === "profile_updated" ? `/admin/users/${n.data?.user_id}` : n.type === "support_message" ? `/admin/messages?t=${n.data?.thread_id}` : n.type === "support_reply" ? "/dashboard?chat=open" : n.data?.campaign_id ? `/campaigns/${n.data.campaign_id}` : "/dashboard";
   const textOf = (n: { type: string; data: Record<string, string> | null }) =>
-    t(`nt_${n.type}`, { ...(n.data ?? {}), role: n.data?.role ? t(n.data.role) : "" });
+    t(`nt_${n.type}`, { ...(n.data ?? {}), role: n.data?.role ? t(n.data.role) : "", fields: String(n.data?.fields ?? "").split(",").filter(Boolean).map((k: string) => t(`pf_${k}`)).join(lang === "ar" ? "، " : ", ") });
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">

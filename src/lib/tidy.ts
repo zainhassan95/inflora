@@ -3,8 +3,7 @@
 type Nat = { key: string; ar: string; en: string; match: string[]; exact?: string[] };
 // Order matters: "غير كويتي" and "بدون" are checked before "كويتي".
 export const NATIONALITY_LIST: Nat[] = [
-  { key: "Bedoon", ar: "بدون (غير محدد الجنسية)", en: "Bedoon (stateless)", match: ["بدون", "غيرمحدد", "bedoon", "bidoon", "stateless"] },
-  { key: "Non-Kuwaiti", ar: "غير كويتي", en: "Non-Kuwaiti", match: ["غيركويت", "nonkuwait"] },
+  { key: "Bedoon", ar: "غير محدد الجنسية", en: "Undetermined nationality", match: ["بدون", "غيرمحدد", "غيركويت", "nonkuwait", "bedoon", "bidoon", "stateless", "undetermined"], exact: ["nonkuwaiti", "noncitizen"] },
   { key: "Kuwaiti", ar: "كويتي", en: "Kuwaiti", match: ["كويت", "kuwait"] },
   { key: "Saudi", ar: "سعودي", en: "Saudi", match: ["سعود", "saudi"], exact: ["ksa"] },
   { key: "Emirati", ar: "إماراتي", en: "Emirati", match: ["امارات", "emira"], exact: ["uae"] },

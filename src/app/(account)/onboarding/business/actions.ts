@@ -1,4 +1,6 @@
 "use server";
+import { after } from "next/server";
+import { changedFields, notifyProfileEdit } from "@/lib/profile-notify";
 import { redirect } from "next/navigation";
 import { requireMe, uploadMedia } from "@/lib/auth";
 
@@ -9,6 +11,7 @@ export async function saveBrand(formData: FormData) {
   if (profile.role !== "business") redirect("/dashboard");
   const fail = (m: string) => redirect(`/onboarding/business?error=${encodeURIComponent(m)}`);
   const id = str(formData, "id");
+  const { data: before } = id ? await supabase.from("brands").select("name, logo_url, business_type, instagram, website, phone, address, branches").eq("id", id).eq("owner_id", user.id).maybeSingle() : { data: null };
   let logo_url: string | null = str(formData, "logo_current") || null;
   try {
     logo_url = (await uploadMedia(supabase, user.id, formData.get("logo"), "logo")) ?? logo_url;
@@ -31,6 +34,13 @@ export async function saveBrand(formData: FormData) {
     ? await supabase.from("brands").update(row).eq("id", id).eq("owner_id", user.id)
     : await supabase.from("brands").insert(row);
   if (error) fail(error.message);
+  if (profile.status !== "incomplete") {
+    const fields = before
+      ? changedFields([["brand", before.name, row.name], ["photo", before.logo_url, row.logo_url], ["phone", before.phone, row.phone], ["socials", [before.instagram, before.website], [row.instagram, row.website]],
+          ["brand", [before.business_type, before.address, before.branches], [row.business_type, row.address, row.branches]]])
+      : (["brand"] as const).slice();
+    after(() => notifyProfileEdit(user.id, row.name || profile.full_name || "", "business", fields));
+  }
   redirect("/onboarding/business?saved=1");
 }
 
