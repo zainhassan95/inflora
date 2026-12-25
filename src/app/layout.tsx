@@ -5,7 +5,7 @@ import { getLang } from "@/lib/i18n";
 export const metadata: Metadata = {
   title: "Inflora · Where Influence Grows",
   description: "The micro-influencer campaign platform for Kuwait. منصة حملات المايكرو إنفلونسرز في الكويت.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://inflora-kw.netlify.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://getinflora.com"),
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

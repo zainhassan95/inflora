@@ -54,7 +54,7 @@ export async function trackServer(event: TrackEvent, user: TrackUser, opts: { te
   const n = NAMES[event];
   const now = Math.floor(Date.now() / 1000);
   const em = norm.email(user.email), ph = norm.phone(user.phone), ext = sha(user.id);
-  const url = user.url || process.env.NEXT_PUBLIC_SITE_URL || "https://inflora-kw.netlify.app";
+  const url = user.url || process.env.NEXT_PUBLIC_SITE_URL || "https://getinflora.com";
   const jobs: Promise<TrackResult>[] = [];
   const metaLike = {
     event_time: now, action_source: "website", event_source_url: url, event_id: `${event}-${user.id}-${now}`,
