@@ -122,7 +122,8 @@ export async function saveTracking(formData: FormData) {
   const now = new Date().toISOString();
   for (const k of PIXEL_KEYS) {
     const v = str(formData, k);
-    if (v && !/^[A-Za-z0-9_-]{3,40}$/.test(v)) go(path, `"${v}" doesn't look like a valid ID (letters, numbers and dashes only).`);
+    if (v && v.includes("@")) go(path, `خانة ${k} فيها إيميل (${v}) — غالباً المتصفح عبّاها تلقائياً. امسحها واحفظ مرة ثانية. · The ${k} box contains an email, probably filled in by your browser. Clear it and save again.`);
+    if (v && !/^[A-Za-z0-9_-]{3,40}$/.test(v)) go(path, `"${v}" (${k}) doesn't look like a valid ID (letters, numbers and dashes only).`);
   }
   const pub = [...SOCIAL_KEYS, ...PIXEL_KEYS].map((key) => ({ key, value: str(formData, key), updated_at: now, updated_by: user.id }));
   const { error } = await supabase.from("site_settings").upsert(pub);

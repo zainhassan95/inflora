@@ -56,7 +56,7 @@ export default async function TrackingPage({ searchParams }: { searchParams: Pro
             {PIXEL_KEYS.map((k) => (
               <div key={k}>
                 <label className="label">{PIXEL_INFO[k].label}</label>
-                <input name={k} defaultValue={s[k] ?? ""} dir="ltr" className="input" placeholder={PIXEL_INFO[k].ph} data-testid={k} />
+                <input name={k} defaultValue={s[k] ?? ""} dir="ltr" className="input" placeholder={PIXEL_INFO[k].ph} data-testid={k} autoComplete="off" spellCheck={false} data-1p-ignore data-lpignore="true" data-form-type="other" />
                 <p className="mt-1 text-[11px] text-ink/50" dir="ltr">{PIXEL_INFO[k].where}</p>
               </div>
             ))}
@@ -69,7 +69,7 @@ export default async function TrackingPage({ searchParams }: { searchParams: Pro
             {TOKEN_KEYS.map((k) => (
               <div key={k}>
                 <label className="label">{TOKEN_INFO[k].label}</label>
-                <input name={k} type="password" dir="ltr" className="input" autoComplete="off" placeholder={p("keepHint")} data-testid={k} />
+                <input name={k} type="text" dir="ltr" className="input [-webkit-text-security:disc] [text-security:disc]" autoComplete="off" spellCheck={false} autoCapitalize="off" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder={p("keepHint")} data-testid={k} />
                 <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
                   <span className={tokens[k] ? "text-emerald-700" : "text-ink/50"} data-testid={`${k}-state`}>{tokens[k] ? p("saved", { last: tokens[k].slice(-4) }) : p("notSaved")}</span>
                   {tokens[k] && <label className="flex items-center gap-1 text-red-700"><input type="checkbox" name={`remove_${k}`} className="accent-red-700" />{p("removeToken")}</label>}
