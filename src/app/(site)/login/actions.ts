@@ -1,4 +1,5 @@
 "use server";
+import { TERMS_VERSION } from "@/lib/terms";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
@@ -47,6 +48,7 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
     if (avatar.size > 5 * 1024 * 1024) return { error: "photoTooBig" };
     if (!avatar.type.startsWith("image/")) return { error: "needPhoto" };
   }
+  if (formData.get("terms") !== "yes") return { error: "errTerms" };
   const email = String(formData.get("email") || "").trim();
   if (surelyWrong(email)) return { error: "errEmailTypo" };
   const origin = (await headers()).get("origin") || process.env.NEXT_PUBLIC_SITE_URL || "";
@@ -88,6 +90,9 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
       }
     }
   }
+
+  // Record the agreement to the terms (server key: users cannot change this column themselves).
+  if (data.user) await getAdminClient()?.from("profiles").update({ terms_accepted_at: new Date().toISOString(), terms_version: TERMS_VERSION }).eq("id", data.user.id);
 
   if (data.user) {
     const h = await headers();

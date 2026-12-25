@@ -4,6 +4,7 @@ import Link from "next/link";
 import { signup, type AuthState } from "./actions";
 import { ResendConfirm } from "./ResendConfirm";
 import { EmailInput } from "./EmailInput";
+import TermsCheckbox from "@/components/TermsCheckbox";
 
 type T = Record<string, string>;
 const COUNTRIES: [string, string][] = [["Kuwait", "الكويت"], ["Saudi Arabia", "السعودية"], ["UAE", "الإمارات"], ["Qatar", "قطر"], ["Bahrain", "البحرين"], ["Oman", "عُمان"]];
@@ -144,6 +145,7 @@ export function SignupForm({ t, role: initialRole, niches }: { t: T; role: strin
       <Field label={t.email}><EmailInput didYouMean={t.didYouMean} /></Field>
       <Field label={t.password}><input className="input" name="password" type="password" minLength={8} required dir="ltr" /></Field>
       {err && <p className="text-sm text-red-700">{err}</p>}
+      <TermsCheckbox ar={t.lang === "ar"} />
       <button className="btn w-full" disabled={pending}>{t.signup}</button>
       <p className="text-center text-sm text-black/60">{t.haveAccount} <Link className="underline" href="/login">{t.login}</Link></p>
     </form>

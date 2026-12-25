@@ -130,17 +130,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </form>
         <table className="w-full text-sm">
           <thead className="text-start text-black/60">
-            <tr><th className="py-2 text-start">{t("name")}</th><th className="text-start">{t("type")}</th><th className="text-start">{t("email")}</th><th className="text-start">{lang === "ar" ? "الدولة / المنطقة" : "Country / area"}</th><th className="text-start">{t("status")}</th><th className="text-start">{t("joined")}</th><th /></tr>
+            <tr className="[&>th]:px-3 [&>th]:py-2 [&>th]:text-center [&>th]:font-semibold"><th>{t("name")}</th><th>{t("type")}</th><th>{t("email")}</th><th>{lang === "ar" ? "الدولة" : "Country"}</th><th>{t("status")}</th><th>{t("joined")}</th><th /></tr>
           </thead>
           <tbody>
             {list.map((p) => (
-              <tr key={p.id} className="border-t border-black/10">
-                <td className="py-2">{p.full_name}</td>
+              <tr key={p.id} className="border-t border-black/10 [&>td]:px-3 [&>td]:py-2 [&>td]:text-center">
+                <td>{p.full_name}</td>
                 <td>{t(p.role)}</td>
-                <td dir="ltr" className="text-start">{p.email}</td>
-                <td className="text-xs text-ink/70">{[extra.get(p.id)?.country, extra.get(p.id)?.area].filter(Boolean).join(" · ") || "—"}</td>
-                <td><div className="flex flex-wrap items-center gap-1"><StatusBadge status={p.status} lang={lang} />{unconfirmed.has(p.id) && <ConfirmEmail id={p.id} back="/admin/accounts" lang={lang} />}</div></td>
-                <td dir="ltr" className="text-start">{new Date(p.created_at).toLocaleDateString("en-GB")}</td>
+                <td><span dir="ltr" className="break-all">{p.email}</span></td>
+                <td className="text-xs text-ink/70">{extra.get(p.id)?.country || "—"}</td>
+                <td><div className="flex flex-wrap items-center justify-center gap-1"><StatusBadge status={p.status} lang={lang} />{unconfirmed.has(p.id) && <ConfirmEmail id={p.id} back="/admin/accounts" lang={lang} />}</div></td>
+                <td><span dir="ltr">{new Date(p.created_at).toLocaleDateString("en-GB")}</span></td>
                 <td><Link className="btn-ghost" href={`/admin/users/${p.id}`}>{t("view")}</Link></td>
               </tr>
             ))}

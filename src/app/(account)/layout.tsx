@@ -7,6 +7,7 @@ import NotificationBell from "@/components/NotificationBell";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Pixels from "@/components/Pixels";
+import AcceptTerms from "@/components/AcceptTerms";
 
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -42,6 +43,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
       ];
   if (isAdmin(profile)) items.push({ href: "/admin", label: t("admin"), icon: "shield" });
 
+  const mustAgree = !isAdmin(profile) && !(profile as { terms_accepted_at?: string | null }).terms_accepted_at;
   const name = profile.full_name || profile.email || "";
   const initials = name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   const roleLabel = business ? (L ? "صاحب مشروع" : "Brand owner") : (L ? "بلوقر" : "Influencer");
@@ -97,7 +99,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
           </div>
           <div className="md:hidden"><AdminNav items={items} variant="row" /></div>
         </header>
-        <main className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8">{mustAgree ? <AcceptTerms ar={L} business={business} /> : children}</main>
       </div>
       <Pixels />
     </div>
