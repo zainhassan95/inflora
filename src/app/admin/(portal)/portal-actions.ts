@@ -116,6 +116,7 @@ export async function removeStaff(id: string) {
 }
 
 /* ---------- Social & tracking (owner only) ---------- */
+const TOKEN_LABEL: Record<string, string> = { token_meta_capi: "Meta Conversions API", token_tiktok_events: "TikTok Events API", token_snapchat_capi: "Snapchat Conversions API", ga4_api_secret: "Google Analytics API secret" };
 export async function saveTracking(formData: FormData) {
   const { supabase, user } = await requireSuper();
   const path = "/admin/tracking";
@@ -141,6 +142,8 @@ export async function saveTracking(formData: FormData) {
     const v = str(formData, key);
     if (formData.get(`remove_${key}`) === "on") { await supabase.from("secret_settings").delete().eq("key", key); changedTokens.push(`${key}: removed`); }
     else if (v) {
+      if (/^https?:\/\//i.test(v) || /[<>{}\s]/.test(v) || v.length < 20)
+        go(path, `خانة ${TOKEN_LABEL[key] ?? key}: هذا مو توكن (رابط أو نص مثال). انسخ التوكن نفسه من صفحة البكسل ← Conversions API / Events API ← Generate token. · ${TOKEN_LABEL[key] ?? key}: that is a link or example text, not the token itself. Copy the generated token.`);
       const r = await supabase.from("secret_settings").upsert({ key, value: v, updated_at: now, updated_by: user.id });
       if (r.error) go(path, r.error.message);
       changedTokens.push(`${key}: updated`);
