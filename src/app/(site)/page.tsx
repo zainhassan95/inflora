@@ -24,7 +24,8 @@ const ICON: Record<string, string> = { food: "food", beauty: "spark", fashion: "
 const influencerCounts = unstable_cache(async (): Promise<Record<string, number>> => {
   const admin = getAdminClient();
   if (!admin) return {};
-  const { data } = await admin.from("blogger_profiles").select("niches, profiles!inner(status)").eq("profiles.status", "approved");
+  const { data, error } = await admin.from("blogger_profiles").select("niches, profiles!inner(status)").eq("profiles.status", "approved");
+  if (error) throw new Error(error.message);
   const out: Record<string, number> = {};
   for (const r of data ?? []) for (const n of (r.niches as string[]) ?? []) out[n] = (out[n] ?? 0) + 1;
   return out;
@@ -36,9 +37,10 @@ type Featured = { id: string; name: string; avatar: string; niches: string[]; fo
 const featuredInfluencers = unstable_cache(async (): Promise<Featured[]> => {
   const admin = getAdminClient();
   if (!admin) return [];
-  const { data } = await admin.from("blogger_profiles")
+  const { data, error } = await admin.from("blogger_profiles")
     .select("user_id, display_name, avatar_url, niches, profiles!inner(status, created_at), blogger_socials(platform, followers)")
     .eq("profiles.status", "approved").not("avatar_url", "is", null).limit(200);
+  if (error) throw new Error(error.message);
   const joined = (r: { profiles: unknown }) => (r.profiles as { created_at: string } | null)?.created_at ?? "";
   // Newest approved influencers first.
   return [...(data ?? [])].sort((a, b) => joined(b).localeCompare(joined(a))).slice(0, 8).map((r) => {
@@ -54,7 +56,8 @@ const followersText = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixe
 export default async function Home() {
   const { lang, t } = await getT();
   const c = getHomeContent(lang);
-  const [counts, people] = await Promise.all([influencerCounts(), featuredInfluencers()]);
+  // A failed read is not cached (it throws); the page still renders without the numbers or cards.
+  const [counts, people] = await Promise.all([influencerCounts().catch(() => ({} as Record<string, number>)), featuredInfluencers().catch(() => [] as Featured[])]);
   const fillers = FEATURED.slice(0, Math.max(0, 4 - people.length));
   const num = (n: number) => (lang === "ar" ? n.toLocaleString("ar-EG") : String(n));
 

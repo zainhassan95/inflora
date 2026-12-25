@@ -20,11 +20,19 @@ export const SETTINGS_TAG = "site-settings";
 /** Public settings are the same for everyone, so they're cached (and refreshed on save) instead of read on every page. */
 const loadSettings = unstable_cache(async (): Promise<Settings> => {
   const supabase = createAnon(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
-  const { data } = await supabase.from("site_settings").select("key, value");
-  return Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
+  const { data, error } = await supabase.from("site_settings").select("key, value");
+  // Throwing keeps a failed read out of the cache, so the next request tries again.
+  if (error || !data) throw new Error(`site_settings: ${error?.message ?? "no data"}`);
+  return Object.fromEntries(data.map((r) => [r.key, r.value]));
 }, ["site-settings"], { tags: [SETTINGS_TAG], revalidate: 600 });
 
-export const getSettings = cache(loadSettings);
+export const getSettings = cache(async (): Promise<Settings> => {
+  try {
+    return await loadSettings();
+  } catch {
+    return {};
+  }
+});
 
 /** Turn what the admin typed (a handle or a full link) into a link. */
 export function socialUrl(key: string, v: string) {
