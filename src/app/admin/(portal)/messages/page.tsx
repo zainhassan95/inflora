@@ -1,3 +1,4 @@
+import { waLink } from "@/lib/whatsapp";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { getLang } from "@/lib/i18n";
@@ -74,7 +75,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                   <div className="font-semibold">{current.name}</div>
                   <div className="text-xs text-ink/60">
                     {current.email && <a href={`mailto:${current.email}`} className="underline" dir="ltr">{current.email}</a>}
-                    {account?.phone && <> · <span dir="ltr">{account.phone}</span></>}
+                    {account?.phone && <> · <span dir="ltr">{account.phone}</span>{waLink(account.phone) && <> · <a href={waLink(account.phone)!} target="_blank" rel="noreferrer" className="font-medium text-[#128C7E] underline">{ar ? "واتساب" : "WhatsApp"}</a></>}</>}
                     {current.user_id ? <> · <Link href={`/admin/users/${current.user_id}`} className="underline">{ar ? (account?.role === "business" ? "صاحب مشروع" : account?.role === "blogger" ? "بلوقر" : "حساب") : account?.role ?? "account"}</Link></> : <> · {ar ? "زائر بدون حساب" : "Visitor (no account)"}</>}
                   </div>
                 </div>
