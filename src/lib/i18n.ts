@@ -266,6 +266,8 @@ const dict = {
   live: { ar: "تحديث مباشر", en: "Live" },
   notifications: { ar: "الإشعارات", en: "Notifications" },
   noNotifications: { ar: "لا توجد إشعارات.", en: "No notifications." },
+  nt_support_message: { ar: "رسالة جديدة في «تحدث معنا» من {name}: {preview}", en: "New “Talk to us” message from {name}: {preview}" },
+  nt_support_reply: { ar: "فريق إنفلورا رد على رسالتك: {preview}", en: "The Inflora team replied: {preview}" },
   nt_invite: { ar: "تم اختيارك لتعاون إعلاني من {brand}. يرجى القبول أو الرفض.", en: "You've been selected for an ad collaboration from {brand}. Please accept or decline." },
   nt_content_submitted: { ar: "{influencer} أرسل محتوى حملة «{campaign}». راجعه الحين.", en: "{influencer} sent content for “{campaign}”. Review it now." },
   nt_content_approved: { ar: "{brand} وافق على محتواك لحملة «{campaign}». شكراً لك!", en: "{brand} approved your content for “{campaign}”. Thank you!" },

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Suspense } from "react";
+import ChatWidget from "@/components/ChatWidget";
 import { getLang } from "@/lib/i18n";
 import { getSettings } from "@/lib/settings";
 import { fontHref, readTheme, themeCss } from "@/lib/theme";
@@ -21,7 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="stylesheet" href={fontHref(theme.font)} />
         <style dangerouslySetInnerHTML={{ __html: themeCss(settings) }} />
       </head>
-      <body className="min-h-screen bg-cream text-ink antialiased">{children}</body>
+      <body className="min-h-screen bg-cream text-ink antialiased">{children}<Suspense fallback={null}><ChatWidget lang={lang} /></Suspense></body>
     </html>
   );
 }

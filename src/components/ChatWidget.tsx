@@ -1,0 +1,110 @@
+"use client";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { loadChat, sendChat, type ChatState } from "@/app/support-actions";
+
+const TXT = {
+  ar: {
+    button: "تحدث معنا", title: "تحدث معنا", sub: "فريق إنفلورا يرد عليك هنا في أسرع وقت", hello: "أهلاً 👋 كيف نقدر نساعدك؟ اكتب سؤالك وراح نرد عليك هنا.",
+    name: "اسمك", email: "إيميلك (عشان نقدر نرد عليك)", placeholder: "اكتب رسالتك...", send: "إرسال", closed: "تم إغلاق المحادثة. اكتب لنا إذا عندك سؤال ثاني.",
+    team: "فريق إنفلورا", you: "أنت", needName: "اكتب اسمك.", needEmail: "اكتب إيميل صحيح عشان نقدر نرد عليك.", slowDown: "انتظر لحظة قبل ما ترسل رسائل أكثر.",
+    unavailable: "تعذّر الإرسال، حاول مرة ثانية.", empty: "اكتب رسالة.", later: "ما نحتاج تبقى هنا: لو طلعت من الموقع، ارجع لنفس الجهاز وافتح المحادثة تشوف ردّنا.",
+  },
+  en: {
+    button: "Talk to us", title: "Talk to us", sub: "The Inflora team replies here as soon as we can", hello: "Hi 👋 How can we help? Write your question and we'll reply right here.",
+    name: "Your name", email: "Your email (so we can reply)", placeholder: "Write a message...", send: "Send", closed: "This chat was closed. Write to us if you have another question.",
+    team: "Inflora team", you: "You", needName: "Please enter your name.", needEmail: "Please enter a valid email so we can reply.", slowDown: "Please wait a moment before sending more.",
+    unavailable: "Couldn't send. Please try again.", empty: "Write a message.", later: "No need to wait here: come back on this device and open the chat to see our reply.",
+  },
+};
+
+export default function ChatWidget({ lang }: { lang: string }) {
+  const T = TXT[lang === "ar" ? "ar" : "en"];
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const [open, setOpen] = useState(false);
+  const [state, setState] = useState<ChatState | null>(null);
+  const [pendingMsg, setPendingMsg] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+  const listRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const hidden = pathname?.startsWith("/admin");
+
+  const refresh = useCallback((seen: boolean) => { loadChat(seen).then(setState).catch(() => {}); }, []);
+  useEffect(() => { if (params.get("chat") === "open") setOpen(true); }, [params]);
+  useEffect(() => {
+    if (hidden) return;
+    refresh(open);
+    const id = setInterval(() => { if (document.visibilityState === "visible") refresh(open); }, open ? 4000 : 30000);
+    return () => clearInterval(id);
+  }, [open, hidden, refresh]);
+  useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight }); }, [state?.messages.length, pendingMsg, open]);
+
+  if (hidden) return null;
+  const submit = (fd: FormData) => {
+    const body = String(fd.get("body") ?? "").trim();
+    if (!body) return;
+    setPendingMsg(body);
+    formRef.current?.querySelector("textarea")?.form?.reset();
+    startTransition(async () => {
+      const next = await sendChat(fd).catch(() => null);
+      setPendingMsg(null);
+      if (next) setState(next);
+      else setState((s) => (s ? { ...s, error: "unavailable" } : s));
+    });
+  };
+  const time = (iso: string) => new Date(iso).toLocaleTimeString(lang === "ar" ? "ar-KW" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+  const err = state?.error ? (T as Record<string, string>)[state.error] ?? T.unavailable : null;
+
+  return (
+    <div className="fixed bottom-4 end-4 z-50 flex flex-col items-end gap-3 print:hidden" data-testid="chat-widget">
+      {open && (
+        <div className="flex h-[min(560px,calc(100dvh-6rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-2xl" data-testid="chat-panel">
+          <div className="flex items-start justify-between gap-3 bg-ink px-4 py-3 text-cream">
+            <div><div className="font-semibold">{T.title}</div><div className="text-xs text-sand/80">{T.sub}</div></div>
+            <button type="button" onClick={() => setOpen(false)} className="rounded-full p-1 text-sand hover:bg-white/10" aria-label="close" data-testid="chat-close">✕</button>
+          </div>
+          <div ref={listRef} className="flex-1 space-y-2 overflow-y-auto bg-cream/40 p-3 text-sm" data-testid="chat-messages">
+            <Bubble mine={false} who={T.team}>{T.hello}</Bubble>
+            {state?.messages.map((m) => (
+              <Bubble key={m.id} mine={m.sender === "visitor"} who={m.sender === "visitor" ? T.you : T.team} time={time(m.created_at)}>{m.body}</Bubble>
+            ))}
+            {pendingMsg && <Bubble mine who={T.you} faded>{pendingMsg}</Bubble>}
+            {state?.status === "closed" && <p className="py-1 text-center text-xs text-ink/50">{T.closed}</p>}
+            {!!state?.messages.length && state.messages[state.messages.length - 1].sender === "visitor" && !pendingMsg && <p className="py-1 text-center text-[11px] text-ink/45">{T.later}</p>}
+          </div>
+          <form ref={formRef} action={submit} className="space-y-2 border-t border-ink/10 p-3" data-testid="chat-form">
+            {state?.needsContact && (
+              <div className="grid grid-cols-2 gap-2">
+                <input name="name" className="input" placeholder={T.name} required autoComplete="name" data-testid="chat-name" />
+                <input name="email" type="email" className="input" placeholder={T.email} required autoComplete="email" dir="ltr" data-testid="chat-email" />
+              </div>
+            )}
+            {err && <p className="text-xs text-red-700" data-testid="chat-error">{err}</p>}
+            <div className="flex items-end gap-2">
+              <textarea name="body" rows={1} maxLength={2000} required className="input max-h-32 min-h-[2.75rem] flex-1 resize-none" placeholder={T.placeholder} data-testid="chat-input"
+                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
+              <button className="btn shrink-0" disabled={isPending} data-testid="chat-send">{T.send}</button>
+            </div>
+          </form>
+        </div>
+      )}
+      <button type="button" onClick={() => setOpen((o) => !o)} className="relative flex items-center gap-2 rounded-full bg-ink px-4 py-3 text-sm font-medium text-cream shadow-lg transition hover:scale-105" data-testid="chat-button" aria-expanded={open}>
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
+        {open ? null : T.button}
+        {!open && !!state?.unread && <span className="absolute -top-1 -end-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] text-white" data-testid="chat-unread">{state.unread}</span>}
+      </button>
+    </div>
+  );
+}
+
+function Bubble({ mine, who, time, faded, children }: { mine: boolean; who: string; time?: string; faded?: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`flex ${mine ? "justify-start" : "justify-end"}`}>
+      <div className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 ${mine ? "rounded-ss-sm bg-ink text-cream" : "rounded-se-sm bg-white text-ink shadow-sm"} ${faded ? "opacity-60" : ""}`} data-sender={mine ? "visitor" : "team"}>
+        <div className={`mb-0.5 text-[10px] ${mine ? "text-sand/70" : "text-ink/45"}`}>{who}{time ? ` · ${time}` : ""}</div>
+        {children}
+      </div>
+    </div>
+  );
+}

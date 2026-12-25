@@ -1,3 +1,4 @@
+import { isUnread } from "@/lib/support";
 import Link from "next/link";
 import { requireAdmin, isSuper } from "@/lib/auth";
 import { getLang } from "@/lib/i18n";
@@ -18,9 +19,12 @@ export default async function PortalLayout({ children }: { children: React.React
     supabase.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
   ]);
+  const { data: openChats } = await supabase.from("support_threads").select("status, last_sender, last_message_at, admin_seen_at").eq("status", "open").eq("last_sender", "visitor");
+  const unreadChats = (openChats ?? []).filter(isUnread).length;
   const items: NavItem[] = [
     { href: "/admin", label: p("dashboard"), icon: "home" },
     { href: "/admin/accounts", label: p("review"), icon: "check", badge: pending ?? 0 },
+    { href: "/admin/messages", label: lang === "ar" ? "الرسائل" : "Messages", icon: "chat", badge: unreadChats },
     { href: "/admin/influencers", label: p("influencers"), icon: "star" },
     { href: "/admin/businesses", label: p("businesses"), icon: "store" },
     { href: "/admin/campaigns", label: p("campaigns"), icon: "megaphone" },
