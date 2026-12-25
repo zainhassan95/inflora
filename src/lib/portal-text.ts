@@ -3,7 +3,7 @@ const ar = {
   portal: "لوحة الإدارة", signInTitle: "دخول لوحة الإدارة", signInSub: "للمالك وفريق العمل فقط", email: "البريد الإلكتروني", password: "كلمة المرور",
   signIn: "دخول", forgot: "نسيت كلمة المرور؟", noAccess: "هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.", wrong: "البريد أو كلمة المرور غير صحيحة.", backToSite: "العودة للموقع",
   dashboard: "الرئيسية", review: "مراجعة الحسابات", influencers: "البلوقرز", businesses: "أصحاب البراندات", campaigns: "الحملات", analytics: "التحليلات",
-  staff: "المشرفون", database: "قاعدة البيانات", tracking: "السوشيال والتتبع", settings: "إعدادات الموقع", log: "سجل النشاط", notifications: "الإشعارات",
+  staff: "المشرفون", theme: "الثيم والتصميم", database: "قاعدة البيانات", tracking: "السوشيال والتتبع", settings: "إعدادات الموقع", log: "سجل النشاط", notifications: "الإشعارات",
   search: "ابحث عن حساب أو براند أو حملة…", viewSite: "عرض الموقع", signOut: "تسجيل الخروج", super: "مشرف عام (كل الصلاحيات)", staffLevel: "مشرف (مراجعة وإدارة)",
   superOnly: "هذه الصفحة للمالك فقط.", menu: "القائمة",
   // dashboard
@@ -39,7 +39,7 @@ const en: Record<Keys, string> = {
   portal: "Admin portal", signInTitle: "Admin sign-in", signInSub: "For the owner and staff only", email: "Email", password: "Password",
   signIn: "Sign in", forgot: "Forgot password?", noAccess: "This account doesn't have access to the admin portal.", wrong: "Wrong email or password.", backToSite: "Back to the website",
   dashboard: "Dashboard", review: "Account review", influencers: "Influencers", businesses: "Brand owners", campaigns: "Campaigns", analytics: "Analytics",
-  staff: "Admins", database: "Database", tracking: "Social & tracking", settings: "Site settings", log: "Activity log", notifications: "Notifications",
+  staff: "Admins", theme: "Theme", database: "Database", tracking: "Social & tracking", settings: "Site settings", log: "Activity log", notifications: "Notifications",
   search: "Search accounts, brands or campaigns…", viewSite: "View website", signOut: "Sign out", super: "Super admin (full access)", staffLevel: "Admin (review & manage)",
   superOnly: "This page is for the owner only.", menu: "Menu",
   welcome: "Hello {name}", welcomeSub: "A quick look at Inflora today.", kInf: "Approved influencers", kBiz: "Approved brand owners", kPending: "Waiting for review",

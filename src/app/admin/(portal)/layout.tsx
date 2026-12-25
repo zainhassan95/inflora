@@ -30,6 +30,7 @@ export default async function PortalLayout({ children }: { children: React.React
           { href: "/admin/staff", label: p("staff"), icon: "users" },
           { href: "/admin/tracking", label: p("tracking"), icon: "target" },
           { href: "/admin/database", label: p("database"), icon: "db" },
+          { href: "/admin/theme", label: p("theme"), icon: "palette" },
           { href: "/admin/settings", label: p("settings"), icon: "gear" },
         ]
       : []),

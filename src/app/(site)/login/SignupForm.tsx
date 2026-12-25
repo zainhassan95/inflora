@@ -95,7 +95,7 @@ export function SignupForm({ t, role: initialRole, niches }: { t: T; role: strin
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {niches.map((n) => (
                 <label key={n.key} className="flex cursor-pointer items-start gap-2 rounded-lg border border-ink/15 bg-white px-3 py-2 transition has-[:checked]:border-ink has-[:checked]:bg-stone">
-                  <input type="checkbox" name="niches" value={n.key} className="mt-1 accent-[#1a2320]" />
+                  <input type="checkbox" name="niches" value={n.key} className="mt-1 accent-ink" />
                   <span>
                     <span className="block text-sm font-medium">{n.label}</span>
                     <span className="block text-xs text-black/50">{n.desc}</span>

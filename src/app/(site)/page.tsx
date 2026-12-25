@@ -4,6 +4,8 @@ import Pricing from "@/components/Pricing";
 import { getT, NICHES } from "@/lib/i18n";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { getHomeContent } from "@/lib/home-content";
+import { getSettings } from "@/lib/settings";
+import { TEXT_FIELDS, heroClass, heroStyleAttr, textKey } from "@/lib/theme";
 import Icon from "@/components/Icon";
 import SocialIcon from "@/components/SocialIcon";
 
@@ -55,7 +57,9 @@ const followersText = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixe
 
 export default async function Home() {
   const { lang, t } = await getT();
-  const c = getHomeContent(lang);
+  const settings = await getSettings();
+  const c = { ...getHomeContent(lang) };
+  for (const f of TEXT_FIELDS) { const v = settings[textKey(f, lang)]?.trim(); if (v) c[f] = v; }
   // A failed read is not cached (it throws); the page still renders without the numbers or cards.
   const [counts, people] = await Promise.all([influencerCounts().catch(() => ({} as Record<string, number>)), featuredInfluencers().catch(() => [] as Featured[])]);
   const fillers = FEATURED.slice(0, Math.max(0, 4 - people.length));
@@ -65,7 +69,7 @@ export default async function Home() {
     <div className="-mt-8">
       {/* Hero: dark rounded panel, big headline, interest search, interest cards */}
       <section className="full-bleed px-3 pt-3 md:px-5">
-        <div className="hero-gradient relative overflow-hidden rounded-[2rem] bg-ink px-4 pb-10 pt-16 text-sand md:pb-14 md:pt-24">
+        <div style={heroStyleAttr(settings)} className={`${heroClass(settings)} relative overflow-hidden rounded-[2rem] bg-ink px-4 pb-10 pt-16 text-sand md:pb-14 md:pt-24`}>
           <div className="mx-auto max-w-5xl text-center">
             <p className="text-sm text-sand/75">{c.heroEyebrow}</p>
             <h1 className="mx-auto mt-4 max-w-4xl font-serif text-5xl leading-[1.1] text-cream md:text-7xl">{c.heroTitle}</h1>

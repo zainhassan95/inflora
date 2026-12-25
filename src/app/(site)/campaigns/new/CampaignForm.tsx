@@ -33,7 +33,7 @@ function Chips({ name, options, value, onChange }: { name: string; options: Opt[
             type="checkbox"
             name={name}
             value={o.key}
-            className="accent-[#1a2320]"
+            className="accent-ink"
             checked={value ? value.includes(o.key) : undefined}
             onChange={onChange && value ? (e) => onChange(e.target.checked ? [...value, o.key] : value.filter((x) => x !== o.key)) : undefined}
           />
@@ -198,7 +198,7 @@ export default function CampaignForm({
           <div className="flex flex-wrap gap-2">
             {(["onsite", "delivery", "remote"] as const).map((k) => (
               <label key={k} className="chip cursor-pointer gap-1.5 bg-white py-1.5 text-sm has-[:checked]:border-ink has-[:checked]:bg-stone">
-                <input type="radio" name="location_type" value={k} checked={locationType === k} onChange={() => setLocationType(k)} className="accent-[#1a2320]" />
+                <input type="radio" name="location_type" value={k} checked={locationType === k} onChange={() => setLocationType(k)} className="accent-ink" />
                 {t[`lt_${k}`]}
               </label>
             ))}
@@ -222,7 +222,7 @@ export default function CampaignForm({
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {(["voucher", "gift_card", "product", "experience", "service", "other"] as const).map((k) => (
             <label key={k} className="flex cursor-pointer items-center gap-2 rounded-xl border border-ink/15 bg-white px-3 py-2.5 text-sm has-[:checked]:border-ink has-[:checked]:bg-stone">
-              <input type="radio" name="reward_type" value={k} checked={rewardType === k} onChange={() => setRewardType(k)} className="accent-[#1a2320]" data-reward={k} />
+              <input type="radio" name="reward_type" value={k} checked={rewardType === k} onChange={() => setRewardType(k)} className="accent-ink" data-reward={k} />
               {t[`rw_${k}`]}
             </label>
           ))}

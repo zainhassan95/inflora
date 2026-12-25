@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { getLang } from "@/lib/i18n";
+import { getSettings } from "@/lib/settings";
+import { fontHref, readTheme, themeCss } from "@/lib/theme";
 
 export const metadata: Metadata = {
   title: "Inflora · Where Influence Grows",
@@ -9,16 +11,15 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const lang = await getLang();
+  const [lang, settings] = await Promise.all([getLang(), getSettings()]);
+  const theme = readTheme(settings);
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&display=swap"
-        />
+        <link rel="stylesheet" href={fontHref(theme.font)} />
+        <style dangerouslySetInnerHTML={{ __html: themeCss(settings) }} />
       </head>
       <body className="min-h-screen bg-cream text-ink antialiased">{children}</body>
     </html>
