@@ -8,6 +8,7 @@ import { NICHES } from "@/lib/i18n";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { after } from "next/server";
 import { trackServer } from "@/lib/tracking";
+import { sendNewSignupEmail } from "@/lib/emails";
 import { suggestEmail, surelyWrong } from "@/lib/email-typo";
 
 export type AuthState = { error?: string; message?: string; email?: string } | undefined;
@@ -101,6 +102,17 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
     const u = { id: data.user.id, email: data.user.email, phone: String(formData.get("phone") || ""),
       ip: h.get("x-nf-client-connection-ip") || h.get("x-forwarded-for")?.split(",")[0]?.trim() || null, ua: h.get("user-agent"), url: `${origin}/signup` };
     after(() => trackServer("sign_up", u, { value: { role } }).then(() => undefined));
+    // Email the admins about the new account
+    const signed = { id: data.user.id, role, name: v("full_name"), email, phone: v("phone"),
+      details: (role === "business"
+        ? [["المشروع", extra.company_name], ["إنستقرام", extra.instagram && `@${extra.instagram}`]]
+        : [["إنستقرام", extra.instagram && `@${extra.instagram}`], ["تيك توك", extra.tiktok && `@${extra.tiktok}`], ["سناب", extra.snapchat], ["المنطقة", extra.area], ["الاهتمامات", niches.join("، ")]]) as [string, string][] };
+    after(async () => {
+      const admin = getAdminClient();
+      if (!admin) return;
+      const { data: admins } = await admin.from("profiles").select("email").eq("is_admin", true);
+      await sendNewSignupEmail((admins ?? []).map((a) => a.email).filter(Boolean) as string[], signed);
+    });
   }
   if (data.session) redirect("/dashboard");
   return { message: "checkEmail", email };

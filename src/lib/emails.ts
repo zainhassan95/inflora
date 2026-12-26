@@ -63,3 +63,38 @@ export async function sendApprovedEmail(to: { id: string; email: string; name: s
     return { sent: false, reason: (e as Error).message };
   }
 }
+
+/** Tells the admins that someone just signed up. Never throws: a failed email must not break sign-up. */
+export async function sendNewSignupEmail(to: string[], u: { id: string; role: string; name: string; email: string; phone: string; details: [string, string][] }) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key || !to.length) return { sent: false };
+  const business = u.role === "business";
+  const kind = business ? "صاحب مشروع" : "بلوقر";
+  const link = `${SITE}/admin/users/${u.id}`;
+  const rows = ([["الاسم", u.name], ["النوع", kind], ["الإيميل", u.email], ["الهاتف", u.phone], ...u.details] as [string, string][])
+    .filter(([, v]) => v)
+    .map(([k, v]) => `<tr><td style="padding:6px 0;color:#8a8f8c;width:110px;vertical-align:top">${k}</td><td style="padding:6px 0;font-weight:600" dir="auto">${esc(v)}</td></tr>`).join("");
+  const html = `<!DOCTYPE html><html lang="ar"><head><meta charset="utf-8"></head><body style="margin:0;background:#efede8">
+<table role="presentation" width="100%" style="background:#efede8;padding:28px 12px"><tr><td align="center">
+<table role="presentation" width="100%" style="max-width:520px;background:#fff;border-radius:18px"><tr><td dir="rtl" style="padding:28px 32px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:${INK};text-align:right">
+<h1 style="margin:0 0 6px;font-size:20px">${business ? "🏢" : "⭐"} تسجيل جديد: ${kind}</h1>
+<p style="margin:0 0 16px;color:#4a524f;font-size:14px">حساب جديد بانتظار مراجعتك في إنفلورا.</p>
+<table role="presentation" width="100%" style="font-size:14px;border-top:1px solid #e5e2dc;border-bottom:1px solid #e5e2dc;margin-bottom:20px">${rows}</table>
+<a href="${link}" style="display:inline-block;background:${INK};color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:999px">افتح الحساب في لوحة التحكم</a>
+</td></tr></table></td></tr></table></body></html>`;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": `signup-${u.id}` },
+      body: JSON.stringify({
+        from: FROM, to, reply_to: u.email,
+        subject: `تسجيل جديد · ${kind}: ${u.name || u.email}`,
+        html, text: `تسجيل جديد (${kind})\n${u.name}\n${u.email}\n${u.phone}\n\n${link}`,
+        tags: [{ name: "type", value: "admin_new_signup" }],
+      }),
+    });
+    return { sent: res.ok };
+  } catch {
+    return { sent: false };
+  }
+}
