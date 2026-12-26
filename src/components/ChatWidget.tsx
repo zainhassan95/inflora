@@ -19,7 +19,7 @@ const TXT = {
   },
 };
 
-export default function ChatWidget({ lang }: { lang: string }) {
+export default function ChatWidget({ lang, whatsapp }: { lang: string; whatsapp?: string }) {
   const T = TXT[lang === "ar" ? "ar" : "en"];
   const pathname = usePathname();
   const params = useSearchParams();
@@ -66,7 +66,15 @@ export default function ChatWidget({ lang }: { lang: string }) {
         <div className="flex h-[min(560px,calc(100dvh-6rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-2xl" data-testid="chat-panel">
           <div className="flex items-start justify-between gap-3 bg-ink px-4 py-3 text-cream">
             <div><div className="font-semibold">{T.title}</div><div className="text-xs text-sand/80">{T.sub}</div></div>
+            <div className="flex shrink-0 items-center gap-1">
+            {whatsapp && (
+              <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 rounded-full bg-[#25D366] px-2.5 py-1 text-xs font-medium text-white hover:opacity-90" data-testid="chat-whatsapp">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.3z" /><path d="M9 8.5c0 3.3 3.2 6.5 6.5 6.5l1-1.4-1.8-1-1 .8c-1-.4-2.2-1.6-2.6-2.6l.8-1-1-1.8z" /></svg>
+                {lang === "ar" ? "واتساب" : "WhatsApp"}
+              </a>
+            )}
             <button type="button" onClick={() => setOpen(false)} className="rounded-full p-1 text-sand hover:bg-white/10" aria-label="close" data-testid="chat-close">✕</button>
+            </div>
           </div>
           <div ref={listRef} className="flex-1 space-y-2 overflow-y-auto bg-cream/40 p-3 text-sm" data-testid="chat-messages">
             <Bubble mine={false} who={T.team}>{T.hello}</Bubble>

@@ -23,7 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="stylesheet" href={fontHref(theme.font)} />
         <style dangerouslySetInnerHTML={{ __html: themeCss(settings) }} />
       </head>
-      <body className="min-h-screen bg-cream text-ink antialiased">{children}<Suspense fallback={null}><ChatWidget lang={lang} /></Suspense></body>
+      <body className="min-h-screen bg-cream text-ink antialiased">{children}<Suspense fallback={null}><ChatWidget lang={lang} whatsapp={(settings.contact_whatsapp ?? "").replace(/[^0-9]/g, "")} /></Suspense></body>
     </html>
   );
 }

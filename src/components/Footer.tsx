@@ -14,8 +14,13 @@ export default async function Footer() {
         <div dir="ltr" className="md:col-span-1 rtl:text-right">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/inflora-lockup-light.png" alt="inflora — Where Influence Grows" className="h-20 w-auto rtl:ms-auto" />
-          {socials.length > 0 && (
+          {(socials.length > 0 || wa) && (
             <div className="mt-5 flex flex-wrap gap-2 rtl:justify-end" data-testid="footer-socials">
+              {wa && (
+                <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="flex h-9 w-9 items-center justify-center rounded-full border border-sand/25 hover:bg-sand/10" data-testid="footer-whatsapp">
+                  <SocialIcon name="whatsapp" />
+                </a>
+              )}
               {socials.map(({ k, url }) => (
                 <a key={k} href={url!} target="_blank" rel="noreferrer" aria-label={t(`set_${k}`)} className="flex h-9 w-9 items-center justify-center rounded-full border border-sand/25 hover:bg-sand/10">
                   <SocialIcon name={k} />
@@ -25,7 +30,7 @@ export default async function Footer() {
           )}
           {(wa || st.contact_phone || st.contact_email) && (
             <div className="mt-4 space-y-1 text-sm text-sand/80 rtl:text-right">
-              {wa && <div><a className="hover:underline" href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer">WhatsApp {st.contact_whatsapp}</a></div>}
+              {wa && <div><a className="hover:underline" href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer">WhatsApp <span dir="ltr">{st.contact_whatsapp}</span></a></div>}
               {st.contact_phone && <div><a className="hover:underline" href={`tel:${st.contact_phone.replace(/\s/g, "")}`}>{st.contact_phone}</a></div>}
               {st.contact_email && <div><a className="hover:underline" href={`mailto:${st.contact_email}`}>{st.contact_email}</a></div>}
             </div>
