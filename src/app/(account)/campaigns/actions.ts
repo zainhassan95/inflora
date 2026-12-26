@@ -1,4 +1,6 @@
 "use server";
+import { getSettings } from "@/lib/settings";
+import { readPackages } from "@/lib/site-media";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { requireMe } from "@/lib/auth";
@@ -19,6 +21,9 @@ export async function createCampaign(formData: FormData): Promise<CreateResult> 
   if (!str(formData, "brief")) return { error: "needBrief" };
   if (!str(formData, "reward_details")) return { error: "needRewardDetails" };
   const fee = Number(str(formData, "fee_kwd"));
+  // The package decides how many influencers the campaign must invite
+  const size = Number(str(formData, "package_size"));
+  if (!readPackages(await getSettings()).some((p) => p.n === size)) return { error: "needPackage" };
   const row = {
     owner_id: user.id,
     brand_id: str(formData, "brand_id"),
@@ -41,6 +46,7 @@ export async function createCampaign(formData: FormData): Promise<CreateResult> 
     location_address: str(formData, "location_address") || null,
     location_map_url: /^https?:\/\//.test(str(formData, "location_map_url")) ? str(formData, "location_map_url") : null,
     status: "draft",
+    package_size: size,
   };
   const { data, error } = await supabase.from("campaigns").insert(row).select("id").single();
   if (error) return { error: error.message };
@@ -52,6 +58,8 @@ export async function publishCampaign(id: string, influencerIds: string[]): Prom
   const { supabase, profile } = await requireMe();
   const ids = [...new Set(influencerIds)].slice(0, 200);
   if (!ids.length) return { error: "needInfluencer" };
+  const { data: camp } = await supabase.from("campaigns").select("package_size").eq("id", id).single();
+  if (camp?.package_size && ids.length !== camp.package_size) return { error: "needExact" };
   const up = await supabase.from("campaigns").update({ status: "active" }).eq("id", id).select("id").single();
   if (up.error) return { error: up.error.message };
   const { error } = await supabase.from("campaign_invites").insert(ids.map((influencer_id) => ({ campaign_id: id, influencer_id })));
@@ -64,9 +72,15 @@ export async function publishCampaign(id: string, influencerIds: string[]): Prom
 /** Owner adds more influencers to a live campaign. */
 export async function inviteMore(id: string, influencerIds: string[]) {
   const { supabase } = await requireMe();
-  const { data: existing } = await supabase.from("campaign_invites").select("influencer_id").eq("campaign_id", id);
+  const [{ data: existing }, { data: camp }] = await Promise.all([
+    supabase.from("campaign_invites").select("influencer_id, status").eq("campaign_id", id),
+    supabase.from("campaigns").select("package_size").eq("id", id).single(),
+  ]);
   const have = new Set((existing ?? []).map((r) => r.influencer_id));
-  const rows = influencerIds.filter((x) => !have.has(x)).map((influencer_id) => ({ campaign_id: id, influencer_id }));
+  // Within the package: only replace influencers who declined or were cancelled
+  const active = (existing ?? []).filter((r) => r.status === "pending" || r.status === "accepted").length;
+  const room = camp?.package_size ? Math.max(0, camp.package_size - active) : Infinity;
+  const rows = influencerIds.filter((x) => !have.has(x)).slice(0, room).map((influencer_id) => ({ campaign_id: id, influencer_id }));
   if (rows.length) await supabase.from("campaign_invites").insert(rows);
   revalidatePath(`/campaigns/${id}`);
 }

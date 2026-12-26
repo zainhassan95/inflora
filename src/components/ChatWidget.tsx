@@ -61,7 +61,7 @@ export default function ChatWidget({ lang }: { lang: string }) {
   const err = state?.error ? (T as Record<string, string>)[state.error] ?? T.unavailable : null;
 
   return (
-    <div className="fixed bottom-4 end-4 z-50 flex flex-col items-end gap-3 print:hidden" data-testid="chat-widget">
+    <div className={`fixed end-4 z-50 flex flex-col items-end gap-3 print:hidden ${pathname?.startsWith("/campaigns/new") ? "bottom-24" : "bottom-4"}`} data-testid="chat-widget">
       {open && (
         <div className="flex h-[min(560px,calc(100dvh-6rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-2xl" data-testid="chat-panel">
           <div className="flex items-start justify-between gap-3 bg-ink px-4 py-3 text-cream">

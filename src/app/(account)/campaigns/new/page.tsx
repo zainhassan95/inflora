@@ -1,3 +1,5 @@
+import { getSettings } from "@/lib/settings";
+import { readPackages } from "@/lib/site-media";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { requireMe } from "@/lib/auth";
@@ -6,7 +8,7 @@ import { BLOGGER_SELECT, type BloggerFull } from "@/components/BloggerCard";
 import CampaignForm from "./CampaignForm";
 import { influencerLabels } from "@/components/InfluencerCard";
 
-export default async function NewCampaign() {
+export default async function NewCampaign({ searchParams }: { searchParams: Promise<{ package?: string }> }) {
   const { supabase, user, profile } = await requireMe();
   if (profile.role !== "business") redirect("/dashboard");
   const { t, lang } = await getT();
@@ -30,7 +32,10 @@ export default async function NewCampaign() {
     "locationAddress", "mapLink", "rewardType", "rw_voucher", "rw_gift_card", "rw_product", "rw_experience", "rw_service", "rw_other", "rewardHint", "needReward", "needRewardDetails", "rewardDetails", "rewardDetailsPh", "feeKwd",
     "pickHint", "pickInterestsFirst", "select", "selected", "selectedCount", "noMatches", "sendInvites", "publishing", "uploading", "needInfluencer",
     "needTitle", "needBrief", "needApproval", "followers", "gender", "female", "male", "minFollowers", "newCampaign", "error", "sec_niche",
+    "step_package", "packageHint", "pkgInfluencers", "chosenOf", "needPackage", "needExact", "packageFull", "notEnoughMatches", "kd",
   ];
+  const packages = readPackages(await getSettings());
+  const want = Number((await searchParams).package);
   const dict = Object.fromEntries(keys.map((k) => [k, t(k)]));
   const label = (k: string) => t(k);
   return (
@@ -38,6 +43,8 @@ export default async function NewCampaign() {
       t={dict}
       L={influencerLabels(t, NICHES, PLATFORMS, SERVICES)}
       lang={lang}
+      packages={packages.map((p) => ({ n: p.n, price: p.price }))}
+      initialPackage={packages.some((p) => p.n === want) ? want : 0}
       brands={brands ?? []}
       bloggers={(bloggers ?? []) as BloggerFull[]}
       niches={NICHES.map((k) => ({ key: k, label: label(`n_${k}`) }))}

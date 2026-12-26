@@ -45,8 +45,8 @@ function Chips({ name, options, value, onChange }: { name: string; options: Opt[
 }
 
 export default function CampaignForm({
-  t, L, lang, brands, bloggers, niches, platforms, services,
-}: { t: T; L: T; lang: string; brands: { id: string; name: string }[]; bloggers: BloggerFull[]; niches: Opt[]; platforms: Opt[]; services: Opt[] }) {
+  t, L, lang, packages, initialPackage, brands, bloggers, niches, platforms, services,
+}: { t: T; L: T; lang: string; packages: { n: number; price: number }[]; initialPackage: number; brands: { id: string; name: string }[]; bloggers: BloggerFull[]; niches: Opt[]; platforms: Opt[]; services: Opt[] }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -55,6 +55,8 @@ export default function CampaignForm({
   const [gender, setGender] = useState("");
   const [minFollowers, setMinFollowers] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
+  const [pkg, setPkg] = useState(initialPackage);
+  const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
   const [locationType, setLocationType] = useState("onsite");
   const [rewardType, setRewardType] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -76,7 +78,12 @@ export default function CampaignForm({
   }, [bloggers, interests, chosenPlatforms, gender, minFollowers]);
 
   const byId = useMemo(() => Object.fromEntries(bloggers.map((b) => [b.user_id, b])), [bloggers]);
-  const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const toggle = (id: string) => {
+    setError(null);
+    if (!selected.includes(id) && pkg && selected.length >= pkg) return setError(fill(t.packageFull, { n: pkg }));
+    setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  };
+  const choosePackage = (n: number) => { setPkg(n); setError(null); setSelected((s) => s.slice(0, n)); };
 
   const addFiles = (list: FileList | null) => {
     if (!list) return;
@@ -98,7 +105,8 @@ export default function CampaignForm({
     if (!String(fd.get("brief") || "").trim()) return setError(t.needBrief);
     if (!rewardType) return setError(t.needReward);
     if (!String(fd.get("reward_details") || "").trim()) return setError(t.needRewardDetails);
-    if (!selected.length) return setError(t.needInfluencer);
+    if (!pkg) return setError(t.needPackage);
+    if (selected.length !== pkg) return setError(fill(t.needExact, { n: pkg, have: selected.length }));
 
     setBusy(t.publishing);
     const created = await createCampaign(fd);
@@ -128,7 +136,21 @@ export default function CampaignForm({
     <form ref={formRef} onSubmit={onSubmit} className="mx-auto max-w-4xl space-y-6 pb-28">
       <h1 className="h1">{t.newCampaign}</h1>
 
-      <Section n={1} title={t.step_basics}>
+      <Section n={1} title={t.step_package}>
+        <p className="text-sm text-ink/60">{t.packageHint}</p>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="packages">
+          {packages.map((p) => (
+            <label key={p.n} className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border border-ink/15 bg-white p-4 text-center transition has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-cream">
+              <input type="radio" name="package_size" value={p.n} checked={pkg === p.n} onChange={() => choosePackage(p.n)} className="sr-only" data-package={p.n} />
+              <span className="font-serif text-3xl" dir="ltr">{p.n}</span>
+              <span className="text-xs opacity-70">{t.pkgInfluencers}</span>
+              <span className="mt-1 text-sm font-semibold" dir="ltr">{p.price} {t.kd}</span>
+            </label>
+          ))}
+        </div>
+      </Section>
+
+      <Section n={2} title={t.step_basics}>
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <label className="label">{t.brandLabel}</label>
@@ -155,7 +177,7 @@ export default function CampaignForm({
         </div>
       </Section>
 
-      <Section n={2} title={t.step_brief}>
+      <Section n={3} title={t.step_brief}>
         <div>
           <label className="label">{t.brief} *</label>
           <textarea name="brief" className="input" rows={5} required placeholder={t.briefPh} />
@@ -167,7 +189,7 @@ export default function CampaignForm({
         <div><label className="label">{t.hashtags}</label><input name="hashtags" className="input" dir="ltr" placeholder={t.hashtagsPh} /></div>
       </Section>
 
-      <Section n={3} title={t.step_files}>
+      <Section n={4} title={t.step_files}>
         <p className="text-sm text-ink/60">{t.filesHint}</p>
         <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink/20 bg-cream px-4 py-8 text-sm transition hover:border-ink/40">
           <svg viewBox="0 0 24 24" className="h-7 w-7 text-ink/50" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -192,7 +214,7 @@ export default function CampaignForm({
         )}
       </Section>
 
-      <Section n={4} title={t.step_when}>
+      <Section n={5} title={t.step_when}>
         <div>
           <label className="label">{t.locationType}</label>
           <div className="flex flex-wrap gap-2">
@@ -217,7 +239,7 @@ export default function CampaignForm({
         )}
       </Section>
 
-      <Section n={5} title={t.step_reward}>
+      <Section n={6} title={t.step_reward}>
         <p className="text-sm text-ink/60">{t.rewardHint}</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {(["voucher", "gift_card", "product", "experience", "service", "other"] as const).map((k) => (
@@ -233,7 +255,7 @@ export default function CampaignForm({
         </div>
       </Section>
 
-      <Section n={6} title={t.step_pick}>
+      <Section n={7} title={t.step_pick}>
         <p className="text-sm text-ink/60">{t.pickHint}</p>
         <div>
           <label className="label">{t.sec_niche}</label>
@@ -251,6 +273,10 @@ export default function CampaignForm({
         ) : !matches.length ? (
           <p className="rounded-xl bg-cream p-4 text-sm text-ink/60">{t.noMatches}</p>
         ) : (
+          <>
+          {pkg > 0 && new Set([...selected, ...matches.map((m) => m.b.user_id)]).size < pkg && (
+            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900" data-testid="not-enough">{fill(t.notEnoughMatches, { n: pkg, have: new Set([...selected, ...matches.map((m) => m.b.user_id)]).size })}</p>
+          )}
           <ul className="grid gap-3 md:grid-cols-2" data-testid="matches">
             {matches.map(({ b }) => {
               const on = selected.includes(b.user_id);
@@ -262,6 +288,7 @@ export default function CampaignForm({
               );
             })}
           </ul>
+          </>
         )}
       </Section>
 
@@ -269,11 +296,11 @@ export default function CampaignForm({
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-white/95 backdrop-blur md:start-64">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0 text-sm">
-            <span className="font-medium">{t.selectedCount}: {selected.length}</span>
+            <span className={`font-medium ${pkg && selected.length === pkg ? "text-green-700" : ""}`} data-testid="chosen-count">{pkg ? fill(t.chosenOf, { have: selected.length, n: pkg }) : `${t.selectedCount}: ${selected.length}`}</span>
             {selected.length > 0 && <span className="ms-2 truncate text-ink/60">{selected.map((id) => byId[id]?.display_name).join("، ")}</span>}
             {error && <div className="text-red-700" role="alert">{error}</div>}
           </div>
-          <button className="btn gap-2 px-6 py-2.5" disabled={!!busy} data-testid="publish">
+          <button className="btn gap-2 px-6 py-2.5" disabled={!!busy || !pkg || selected.length !== pkg} data-testid="publish">
             {busy && <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".25" strokeWidth="3" /><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>}
             {busy ?? t.sendInvites}
           </button>
