@@ -16,7 +16,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const p = portalText(lang);
   const sp = await searchParams;
   const [{ data: profiles }, { data: socials }, { data: campaigns }, { data: invites }, { data: logRows }] = await Promise.all([
-    supabase.from("profiles").select("id, role, status, full_name, email, created_at").order("created_at", { ascending: false }),
+    supabase.from("profiles").select("id, role, status, full_name, email, phone, created_at").order("created_at", { ascending: false }),
     supabase.from("blogger_socials").select("user_id, followers"),
     supabase.from("campaigns").select("id, status, created_at"),
     supabase.from("campaign_invites").select("status"),
@@ -68,6 +68,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
               <li key={x.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div><Link href={`/admin/users/${x.id}`} className="font-medium underline">{x.full_name || x.email}</Link>
                   <div className="text-xs text-ink/55">{t(x.role)} · <span dir="ltr">{x.email}</span></div>
+                  {x.phone && <div className="text-xs text-ink/55" data-testid="pending-phone">📞 <span dir="ltr" className="select-all">{x.phone}</span></div>}
                   {unconfirmed.has(x.id) && <div className="mt-1"><ConfirmEmail id={x.id} back="/admin" lang={lang} /></div>}</div>
                 <ReviewButtons id={x.id} status={x.status} lang={lang} />
               </li>

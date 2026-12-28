@@ -81,6 +81,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <div>
                 <Link href={`/admin/users/${p.id}`} className="font-medium underline">{p.full_name || p.email}</Link>
                 <div className="text-xs text-black/60">{t(p.role)} · <span dir="ltr">{p.email}</span></div>
+                {p.phone && <div className="text-xs text-black/60" data-testid="pending-phone">📞 <span dir="ltr" className="select-all">{p.phone}</span></div>}
                 {unconfirmed.has(p.id) && <div className="mt-1"><ConfirmEmail id={p.id} back="/admin/accounts" lang={lang} /></div>}
               </div>
               <ReviewButtons id={p.id} status={p.status} lang={lang} />
