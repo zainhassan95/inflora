@@ -11,6 +11,9 @@ import { trackServer } from "@/lib/tracking";
 import { sendNewSignupEmail } from "@/lib/emails";
 import { suggestEmail, surelyWrong } from "@/lib/email-typo";
 
+/** Inbox that gets an email for every new sign-up. */
+const SIGNUP_ALERT_TO = "inflora.kw@gmail.com";
+
 export type AuthState = { error?: string; message?: string; email?: string } | undefined;
 
 export async function login(_: AuthState, formData: FormData): Promise<AuthState> {
@@ -107,12 +110,7 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
       details: (role === "business"
         ? [["المشروع", extra.company_name], ["إنستقرام", extra.instagram && `@${extra.instagram}`]]
         : [["إنستقرام", extra.instagram && `@${extra.instagram}`], ["تيك توك", extra.tiktok && `@${extra.tiktok}`], ["سناب", extra.snapchat], ["المنطقة", extra.area], ["الاهتمامات", niches.join("، ")]]) as [string, string][] };
-    after(async () => {
-      const admin = getAdminClient();
-      if (!admin) return;
-      const { data: admins } = await admin.from("profiles").select("email").eq("is_admin", true);
-      await sendNewSignupEmail((admins ?? []).map((a) => a.email).filter(Boolean) as string[], signed);
-    });
+    after(() => sendNewSignupEmail([SIGNUP_ALERT_TO], signed).then(() => undefined));
   }
   if (data.session) redirect("/dashboard");
   return { message: "checkEmail", email };
