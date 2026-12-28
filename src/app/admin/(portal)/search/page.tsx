@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
 import { StatusBadge } from "@/components/StatusBanner";
+import ReviewButtons from "../ReviewButtons";
 
 /** Search from the top bar: accounts (name, email, phone), brands and campaigns. */
 export default async function AdminSearch({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -24,10 +25,11 @@ export default async function AdminSearch({ searchParams }: { searchParams: Prom
       {q && none && <p className="text-sm text-ink/60">{lang === "ar" ? "لا توجد نتائج." : "No results."}</p>}
       {!!people?.length && <section className="card">{head(lang === "ar" ? "الحسابات" : "Accounts")}
         <ul className="divide-y divide-ink/10">{people.map((x) => (
-          <li key={x.id} className="flex items-center justify-between gap-3 py-2.5">
-            <div><Link href={`/admin/users/${x.id}`} className="font-medium underline">{x.full_name || x.email}</Link>
-              <div className="text-xs text-ink/55">{t(x.role)} · <span dir="ltr">{x.email}{x.phone ? ` · ${x.phone}` : ""}</span></div></div>
-            <StatusBadge status={x.status} lang={lang} />
+          <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 py-3" data-testid="search-person">
+            <div className="min-w-0"><Link href={`/admin/users/${x.id}`} className="font-medium underline">{x.full_name || x.email}</Link>
+              <div className="text-xs text-ink/55">{t(x.role)} · <span dir="ltr">{x.email}{x.phone ? ` · ${x.phone}` : ""}</span></div>
+              <div className="mt-1.5"><StatusBadge status={x.status} lang={lang} /></div></div>
+            {x.role !== "admin" && <ReviewButtons id={x.id} status={x.status} lang={lang} />}
           </li>))}</ul></section>}
       {!!brands?.length && <section className="card">{head(lang === "ar" ? "البراندات" : "Brands")}
         <ul className="divide-y divide-ink/10">{brands.map((b) => <li key={b.id} className="py-2.5"><Link href={`/admin/users/${b.owner_id}`} className="font-medium underline">{b.name}</Link></li>)}</ul></section>}
