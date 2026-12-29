@@ -1,4 +1,5 @@
 "use server";
+import { cleanHandle } from "@/lib/handle";
 import { after } from "next/server";
 import { changedFields, notifyProfileEdit } from "@/lib/profile-notify";
 import { tidyArea, tidyNationality } from "@/lib/tidy";
@@ -58,7 +59,7 @@ export async function saveBlogger(formData: FormData) {
   if (error) fail(error.message);
 
   const socials = PLATFORMS.map((p) => {
-    const handle = str(formData, `handle_${p}`).replace(/^@/, "");
+    const handle = cleanHandle(str(formData, `handle_${p}`));
     return handle ? { user_id: user.id, platform: p, handle, url: str(formData, `url_${p}`) || null, followers: num(formData, `followers_${p}`) ?? 0 } : null;
   }).filter((x) => x !== null);
 

@@ -1,4 +1,5 @@
 "use server";
+import { cleanHandle } from "@/lib/handle";
 import { tidyArea, tidyNationality } from "@/lib/tidy";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { after } from "next/server";
@@ -138,7 +139,7 @@ export async function updateInfluencer(id: string, formData: FormData) {
 
   // Social accounts: an empty handle removes that platform.
   for (const pf of PLATFORMS) {
-    const handle = str(formData, `h_${pf}`).replace(/^@/, "");
+    const handle = cleanHandle(str(formData, `h_${pf}`));
     if (!handle) {
       await db.from("blogger_socials").delete().eq("user_id", id).eq("platform", pf);
       continue;

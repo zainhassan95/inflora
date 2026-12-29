@@ -1,4 +1,5 @@
 "use server";
+import { cleanHandle } from "@/lib/handle";
 import { tidyArea, tidyNationality } from "@/lib/tidy";
 import { TERMS_VERSION } from "@/lib/terms";
 import { redirect } from "next/navigation";
@@ -35,7 +36,7 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
   const supabase = await createClient();
   const role = formData.get("role") === "business" ? "business" : "blogger";
   const v = (k: string) => String(formData.get(k) || "").trim();
-  const handle = (k: string) => v(k).replace(/^@/, "").replace(/^https?:\/\/[^/]+\/(add\/)?@?/i, "").replace(/\/.*$/, "");
+  const handle = (k: string) => cleanHandle(v(k));
   const extra: Record<string, string> =
     role === "business"
       ? { company_name: v("company_name"), instagram: handle("instagram") }
