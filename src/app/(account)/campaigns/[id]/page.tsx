@@ -13,7 +13,7 @@ type Campaign = {
   id: string; owner_id: string; title: string; niches: string[]; platforms: string[]; content_types: string[]; deliverables: string | null;
   brief: string | null; dos: string | null; donts: string | null; hashtags: string | null; reward_type: string; reward_details: string | null;
   fee_kwd: number | null; location_type: string; event_date: string | null; event_time: string | null; location_name: string | null;
-  location_address: string | null; location_map_url: string | null; status: string; created_at: string; brands: { name: string; logo_url: string | null } | null;
+  location_address: string | null; location_map_url: string | null; status: string; created_at: string; selected_influencers?: string[]; review_note?: string | null; brands: { name: string; logo_url: string | null } | null;
 };
 
 const statusTone: Record<string, string> = {
@@ -82,7 +82,13 @@ export default async function CampaignPage({ params, searchParams }: { params: P
         )}
       </div>
 
-      {sp.new && isOwner && <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm">✓ {t("sendInvites")}</p>}
+      {sp.new && isOwner && <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm">✓ {t("submittedForReview")}</p>}
+      {canSeeBoard && c.status === "pending_review" && (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm" data-testid="under-review">⏳ {t("campUnderReview", { n: (c.selected_influencers ?? []).length })}</p>
+      )}
+      {canSeeBoard && c.status === "rejected" && (
+        <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm" data-testid="campaign-rejected">{t("campRejected")}{c.review_note ? ` ${t("reasonLabel")}: ${c.review_note}` : ""}</p>
+      )}
 
       {/* Influencer: answer the invitation */}
       {myInvite && (

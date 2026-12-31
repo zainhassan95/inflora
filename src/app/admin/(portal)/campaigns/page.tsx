@@ -42,13 +42,14 @@ export default async function AdminCampaigns({ searchParams }: { searchParams: P
   }));
 
   const q = (sp.q ?? "").trim().toLowerCase();
-  const list = all.filter((c) => (!sp.status || c.status === sp.status) &&
+  const list = [...all].sort((a, b) => Number(b.status === "pending_review") - Number(a.status === "pending_review")).filter((c) => (!sp.status || c.status === sp.status) &&
     (!q || [c.title, c.brands?.name, ownerBy[c.owner_id]?.full_name, ownerBy[c.owner_id]?.email].some((x) => x?.toLowerCase().includes(q))));
 
   const invites = all.flatMap((c) => c.campaign_invites);
   const n = (s: string) => invites.filter((i) => i.status === s).length;
   const answered = n("accepted") + n("declined");
   const stats: [string, string | number][] = [
+    ["status_pending_review", all.filter((c) => c.status === "pending_review").length],
     ["adm_totalCampaigns", all.length],
     ["status_active", all.filter((c) => c.status === "active").length],
     ["adm_invitesSent", invites.length],
@@ -66,7 +67,7 @@ export default async function AdminCampaigns({ searchParams }: { searchParams: P
         <LiveRefresh table="campaign_invites" filter="status=neq.__none__" label={t("live")} />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
         {stats.map(([k, v]) => (
           <div key={k} className="card p-4"><div className="text-xs text-ink/60">{t(k)}</div><div className="font-serif text-3xl" data-testid={`stat-${k}`}>{v}</div></div>
         ))}
@@ -76,7 +77,7 @@ export default async function AdminCampaigns({ searchParams }: { searchParams: P
         <input name="q" defaultValue={sp.q ?? ""} placeholder={t("adm_search")} className="input" />
         <select name="status" defaultValue={sp.status ?? ""} className="input">
           <option value="">{t("adm_allStatuses")}</option>
-          {["active", "draft", "completed", "cancelled"].map((s) => <option key={s} value={s}>{t(`status_${s}`)}</option>)}
+          {["pending_review", "active", "rejected", "draft", "completed", "cancelled"].map((s) => <option key={s} value={s}>{t(`status_${s}`)}</option>)}
         </select>
         <button className="btn">{t("search")}</button>
       </form>
@@ -92,7 +93,7 @@ export default async function AdminCampaigns({ searchParams }: { searchParams: P
                 <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 p-4">
                   <Avatar url={c.brands?.logo_url ?? null} name={c.brands?.name ?? "?"} size={44} />
                   <div className="min-w-0 flex-1">
-                    <div className="font-medium">{c.title} <span className="chip ms-1 text-[11px]">{t(`status_${c.status}`)}</span></div>
+                    <div className="font-medium">{c.title} <span className={`chip ms-1 text-[11px] ${c.status === "pending_review" ? "border-amber-300 bg-amber-100 text-amber-900" : ""}`}>{c.status === "pending_review" ? "⏳ " : ""}{t(`status_${c.status}`)}</span></div>
                     <div className="text-xs text-ink/60">
                       {c.brands?.name} · {o?.full_name} <span dir="ltr">({o?.email})</span>
                     </div>

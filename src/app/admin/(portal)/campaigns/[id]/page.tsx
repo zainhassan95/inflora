@@ -6,7 +6,7 @@ import { Avatar } from "@/components/BloggerCard";
 import SubmitButton from "@/components/SubmitButton";
 import LiveRefresh from "@/components/LiveRefresh";
 import AdminNotice from "../../AdminNotice";
-import { addInvites, deleteCampaign, deleteCampaignFile, deleteInvite, setInviteStatus, updateCampaign } from "../../edit-actions";
+import { addInvites, approveCampaign, deleteCampaign, deleteCampaignFile, deleteInvite, rejectCampaign, setInviteStatus, updateCampaign } from "../../edit-actions";
 
 function F({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return <div className={wide ? "md:col-span-2" : ""}><label className="label">{label}</label>{children}</div>;
@@ -47,14 +47,41 @@ export default async function AdminCampaignEdit({ params, searchParams }: { para
         </div>
         <Link href={`/campaigns/${id}`} className="btn-outline">{t("adm_viewAsUser")}</Link>
       </div>
-      <AdminNotice saved={sp.saved} error={sp.error} savedText={t("adm_saved")} />
+      <AdminNotice saved={sp.saved} error={sp.error} savedText={sp.saved === "approved" ? t("adm_campApproved") : sp.saved === "rejected" ? t("adm_campRejected") : t("adm_saved")} />
+
+      {c.status === "pending_review" && (
+        <section className="card space-y-4 border-2 border-amber-300 bg-amber-50/60" data-testid="review-panel">
+          <div>
+            <h3 className="h2 mb-1">⏳ {t("adm_reviewTitle")}</h3>
+            <p className="text-sm text-ink/70">{t("adm_reviewHint")}</p>
+          </div>
+          <div>
+            <div className="label">{t("adm_selected")} ({(c.selected_influencers ?? []).length}{c.package_size ? ` / ${c.package_size}` : ""})</div>
+            <ul className="flex flex-wrap gap-2">
+              {(c.selected_influencers ?? []).map((pid: string) => (
+                <li key={pid}><Link href={`/admin/users/${pid}`} className="chip gap-1.5 bg-white py-1 text-sm hover:border-ink">
+                  <Avatar url={people[pid]?.avatar ?? null} name={people[pid]?.name ?? "?"} size={22} />{people[pid]?.name ?? t("adm_notAvailable")}
+                </Link></li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-col gap-3 border-t border-amber-200 pt-4 md:flex-row md:items-start">
+            <form action={approveCampaign.bind(null, id)}><SubmitButton className="btn px-6" data-testid="approve-campaign">✓ {t("adm_approveCampaign")}</SubmitButton></form>
+            <form action={rejectCampaign.bind(null, id)} className="flex flex-1 flex-wrap gap-2">
+              <input name="note" className="input min-w-48 flex-1" placeholder={t("adm_rejectNote")} />
+              <SubmitButton className="btn-outline" data-testid="reject-campaign">{t("adm_rejectCampaign")}</SubmitButton>
+            </form>
+          </div>
+        </section>
+      )}
+      {c.status === "rejected" && c.review_note && <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm">{t("adm_rejectNote")}: {c.review_note}</p>}
 
       <form action={updateCampaign.bind(null, id)} className="card space-y-5">
         <h3 className="h2 mb-0">{t("adm_campaignDetails")}</h3>
         <div className="grid gap-4 md:grid-cols-2">
           <F label={t("campaignTitle")}><input name="title" defaultValue={c.title} className="input" required /></F>
           <F label={t("adm_status")}>
-            <select name="status" defaultValue={c.status} className="input">{["draft", "active", "completed", "cancelled"].map((s) => <option key={s} value={s}>{t(`status_${s}`)}</option>)}</select>
+            <select name="status" defaultValue={c.status} className="input">{["draft", "pending_review", "active", "rejected", "completed", "cancelled"].map((s) => <option key={s} value={s}>{t(`status_${s}`)}</option>)}</select>
           </F>
           <F label={t("brandLabel")}>
             <select name="brand_id" defaultValue={c.brand_id} className="input">{brands?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>

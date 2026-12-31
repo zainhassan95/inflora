@@ -208,7 +208,7 @@ export async function updateCampaign(id: string, formData: FormData) {
   const patch = {
     title: str(formData, "title") || "—",
     brand_id: str(formData, "brand_id"),
-    status: choose("status", ["draft", "active", "completed", "cancelled"], "active"),
+    status: choose("status", ["draft", "pending_review", "active", "rejected", "completed", "cancelled"], "active"),
     niches: pick("niches", NICHES),
     platforms: pick("platforms", PLATFORMS),
     content_types: pick("content_types", SERVICES),
@@ -309,4 +309,41 @@ export async function saveSettings(formData: FormData) {
   await log(supabase, user.id, "update_settings", "settings", "site", Object.fromEntries(rows.map((r) => [r.key, r.value])));
   revalidatePath("/", "layout");
   done("/admin/settings");
+}
+
+/* ---------- Campaign review: invitations go out only after approval ---------- */
+export async function approveCampaign(id: string) {
+  const { supabase } = await requireAdmin();
+  const { data: c } = await supabase.from("campaigns").select("id, title, owner_id, status, selected_influencers").eq("id", id).single();
+  if (!c || c.status !== "pending_review") redirect(`/admin/campaigns/${id}?error=${encodeURIComponent("هذه الحملة ليست بانتظار المراجعة.")}`);
+  // Only influencers who are still approved can be invited
+  const { data: ok } = await supabase.from("profiles").select("id").in("id", c.selected_influencers ?? []).eq("role", "blogger").eq("status", "approved");
+  const ids = (ok ?? []).map((r) => r.id);
+  const up = await supabase.from("campaigns").update({ status: "active", review_note: null, reviewed_at: new Date().toISOString() }).eq("id", id);
+  if (up.error) redirect(`/admin/campaigns/${id}?error=${encodeURIComponent(up.error.message)}`);
+  if (ids.length) {
+    const { error } = await supabase.from("campaign_invites").insert(ids.map((influencer_id) => ({ campaign_id: id, influencer_id })));
+    if (error) {
+      await supabase.from("campaigns").update({ status: "pending_review", reviewed_at: null }).eq("id", id);
+      redirect(`/admin/campaigns/${id}?error=${encodeURIComponent(error.message)}`);
+    }
+  }
+  await getAdminClient()?.from("notifications").insert({ user_id: c.owner_id, type: "campaign_approved", data: { campaign_id: id, campaign: c.title, count: String(ids.length) } });
+  revalidatePath("/admin", "layout");
+  revalidatePath(`/campaigns/${id}`);
+  revalidatePath("/dashboard");
+  redirect(`/admin/campaigns/${id}?saved=approved`);
+}
+
+export async function rejectCampaign(id: string, formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const note = str(formData, "note").slice(0, 500) || null;
+  const { data: c } = await supabase.from("campaigns").select("title, owner_id, status").eq("id", id).single();
+  if (!c || c.status !== "pending_review") redirect(`/admin/campaigns/${id}?error=${encodeURIComponent("هذه الحملة ليست بانتظار المراجعة.")}`);
+  await supabase.from("campaigns").update({ status: "rejected", review_note: note, reviewed_at: new Date().toISOString() }).eq("id", id);
+  await getAdminClient()?.from("notifications").insert({ user_id: c.owner_id, type: "campaign_rejected", data: { campaign_id: id, campaign: c.title, note: note ?? "" } });
+  revalidatePath("/admin", "layout");
+  revalidatePath(`/campaigns/${id}`);
+  revalidatePath("/dashboard");
+  redirect(`/admin/campaigns/${id}?saved=rejected`);
 }

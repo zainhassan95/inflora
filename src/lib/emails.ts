@@ -98,3 +98,29 @@ export async function sendNewSignupEmail(to: string[], u: { id: string; role: st
     return { sent: false };
   }
 }
+
+/** Tells the Inflora inbox that a campaign is waiting for review. */
+export async function sendCampaignReviewEmail(c: { id: string; title: string; brand: string; owner: string; phone: string; count: number }) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return { sent: false };
+  const link = `${SITE}/admin/campaigns/${c.id}`;
+  const rows = ([["الحملة", c.title], ["البراند", c.brand], ["صاحب المشروع", c.owner], ["الهاتف", c.phone], ["عدد البلوقرز", String(c.count)]] as [string, string][])
+    .filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:6px 0;color:#8a8f8c;width:120px">${k}</td><td style="padding:6px 0;font-weight:600" dir="auto">${esc(v)}</td></tr>`).join("");
+  const html = `<!DOCTYPE html><html lang="ar"><head><meta charset="utf-8"></head><body style="margin:0;background:#efede8"><table role="presentation" width="100%" style="background:#efede8;padding:28px 12px"><tr><td align="center">
+<table role="presentation" width="100%" style="max-width:520px;background:#fff;border-radius:18px"><tr><td dir="rtl" style="padding:28px 32px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:${INK};text-align:right">
+<h1 style="margin:0 0 6px;font-size:20px">📣 حملة جديدة بانتظار موافقتك</h1>
+<p style="margin:0 0 16px;color:#4a524f;font-size:14px">الدعوات ما راح توصل للبلوقرز إلا بعد ما توافق على الحملة.</p>
+<table role="presentation" width="100%" style="font-size:14px;border-top:1px solid #e5e2dc;border-bottom:1px solid #e5e2dc;margin-bottom:20px">${rows}</table>
+<a href="${link}" style="display:inline-block;background:${INK};color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:999px">راجع الحملة</a>
+</td></tr></table></td></tr></table></body></html>`;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": `campaign-review-${c.id}` },
+      body: JSON.stringify({ from: FROM, to: ["inflora.kw@gmail.com"], subject: `حملة بانتظار الموافقة: ${c.title}`, html, text: `حملة بانتظار الموافقة: ${c.title}\n${c.brand}\n${link}`, tags: [{ name: "type", value: "admin_campaign_review" }] }),
+    });
+    return { sent: res.ok };
+  } catch {
+    return { sent: false };
+  }
+}

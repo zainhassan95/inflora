@@ -1,4 +1,6 @@
 "use server";
+import { getAdminClient } from "@/lib/supabase/admin";
+import { sendCampaignReviewEmail } from "@/lib/emails";
 import { getSettings } from "@/lib/settings";
 import { readPackages } from "@/lib/site-media";
 import { revalidatePath } from "next/cache";
@@ -58,13 +60,20 @@ export async function publishCampaign(id: string, influencerIds: string[]): Prom
   const { supabase, profile } = await requireMe();
   const ids = [...new Set(influencerIds)].slice(0, 200);
   if (!ids.length) return { error: "needInfluencer" };
-  const { data: camp } = await supabase.from("campaigns").select("package_size").eq("id", id).single();
+  const { data: camp } = await supabase.from("campaigns").select("package_size, title, brands(name)").eq("id", id).single();
   if (camp?.package_size && ids.length !== camp.package_size) return { error: "needExact" };
-  const up = await supabase.from("campaigns").update({ status: "active" }).eq("id", id).select("id").single();
+  // Not sent yet: the Inflora team reviews the campaign first, and the invitations go out when an admin approves it.
+  const up = await supabase.from("campaigns").update({ status: "pending_review", selected_influencers: ids }).eq("id", id).select("id").single();
   if (up.error) return { error: up.error.message };
-  const { error } = await supabase.from("campaign_invites").insert(ids.map((influencer_id) => ({ campaign_id: id, influencer_id })));
-  if (error) return { error: error.message };
   revalidatePath("/dashboard");
+  const brand = (camp?.brands as { name?: string } | null)?.name ?? "";
+  after(async () => {
+    const db = getAdminClient();
+    if (!db) return;
+    const { data: admins } = await db.from("profiles").select("id").eq("status", "approved").or("role.eq.admin,is_admin.eq.true");
+    if (admins?.length) await db.from("notifications").insert(admins.map((a) => ({ user_id: a.id, type: "campaign_review", data: { campaign_id: id, campaign: camp?.title ?? "", brand, count: String(ids.length) } })));
+    await sendCampaignReviewEmail({ id, title: camp?.title ?? "", brand, owner: profile.full_name ?? "", phone: profile.phone ?? "", count: ids.length });
+  });
   after(() => trackServer("campaign_created", { id: profile.id, email: profile.email, phone: profile.phone }, { value: { campaign_id: id, influencers: ids.length } }).then(() => undefined));
   return {};
 }
