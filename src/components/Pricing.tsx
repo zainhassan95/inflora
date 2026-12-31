@@ -21,7 +21,7 @@ const T = {
 };
 
 /** Home page pricing: four influencer packages for businesses. */
-export default function Pricing({ lang, packages = DEFAULT_PACKAGES, features }: { lang: Lang; packages?: Package[]; features?: string[] | null }) {
+export default function Pricing({ lang, packages = DEFAULT_PACKAGES, features, role }: { lang: Lang; packages?: Package[]; features?: string[] | null; role?: string | null }) {
   const t = T[lang];
   const PACKAGES = packages;
   const includes = features?.length ? features : t.includes;
@@ -56,7 +56,7 @@ export default function Pricing({ lang, packages = DEFAULT_PACKAGES, features }:
               <ul className={`mt-6 space-y-2 text-sm ${p.popular ? "text-sand/85" : "text-ink/70"}`}>
                 {includes.map((x) => <li key={x} className="flex gap-2"><span aria-hidden="true">✓</span>{x}</li>)}
               </ul>
-              <Link href="/signup?role=business" className={`mt-auto pt-8 ${p.popular ? "" : ""}`}>
+              <Link href={role === "business" ? `/campaigns/new?package=${p.n}` : role === "blogger" ? "/dashboard" : role === "admin" ? "/admin" : "/signup?role=business"} className="mt-auto pt-8" data-package-link={p.n}>
                 <span className={`flex w-full justify-center ${p.popular ? "btn-sand" : "btn"}`}>{t.cta}</span>
               </Link>
             </div>

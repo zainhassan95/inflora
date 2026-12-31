@@ -1,3 +1,4 @@
+import { getMe } from "@/lib/auth";
 import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import Pricing from "@/components/Pricing";
@@ -287,7 +288,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <Pricing lang={lang} packages={readPackages(settings)} features={readFeatures(settings, lang)} />
+      <Pricing lang={lang} packages={readPackages(settings)} features={readFeatures(settings, lang)} role={(await getMe()).profile?.role ?? null} />
 
       {/* FAQ */}
       <section id="faq" className="scroll-mt-20 py-10">
