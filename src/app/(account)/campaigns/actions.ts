@@ -21,6 +21,8 @@ export async function createCampaign(formData: FormData): Promise<CreateResult> 
   const title = str(formData, "title");
   if (!title) return { error: "needTitle" };
   if (!str(formData, "brief")) return { error: "needBrief" };
+  // What the influencers get is required: a reward type and its details
+  if (!["voucher", "gift_card", "product", "experience", "service", "other"].includes(str(formData, "reward_type"))) return { error: "needReward" };
   if (!str(formData, "reward_details")) return { error: "needRewardDetails" };
   const fee = Number(str(formData, "fee_kwd"));
   // The package decides how many influencers the campaign must invite

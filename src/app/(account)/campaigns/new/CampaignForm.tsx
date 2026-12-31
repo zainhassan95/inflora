@@ -239,7 +239,7 @@ export default function CampaignForm({
         )}
       </Section>
 
-      <Section n={6} title={t.step_reward}>
+      <Section n={6} title={`${t.step_reward} *`}>
         <p className="text-sm text-ink/60">{t.rewardHint}</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {(["voucher", "gift_card", "product", "experience", "service", "other"] as const).map((k) => (
