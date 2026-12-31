@@ -3,18 +3,19 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { chatUploadUrl, loadChat, sendChat, type ChatState } from "@/app/support-actions";
 import { AttachButton, MessageFiles, PendingFiles, useAttachments, type Attached } from "@/components/ChatFiles";
+import { FAQS } from "@/lib/faq";
 
 const TXT = {
   ar: {
     button: "تحدث معنا", title: "تحدث معنا", sub: "فريق إنفلورا يرد عليك هنا في أسرع وقت", hello: "أهلاً 👋 كيف نقدر نساعدك؟ اكتب سؤالك وراح نرد عليك هنا.",
     name: "اسمك", email: "إيميلك (عشان نقدر نرد عليك)", placeholder: "اكتب رسالتك...", send: "إرسال", closed: "تم إغلاق المحادثة. اكتب لنا إذا عندك سؤال ثاني.",
-    team: "فريق إنفلورا", you: "أنت", needName: "اكتب اسمك.", needEmail: "اكتب إيميل صحيح عشان نقدر نرد عليك.", slowDown: "انتظر لحظة قبل ما ترسل رسائل أكثر.",
+    team: "فريق إنفلورا", bot: "مساعد إنفلورا 🤖", faq: "الأسئلة الشائعة", talk: "ما لقيت جوابك؟ اكتب لنا تحت 👇", waMore: "أو تواصل معنا واتساب:", you: "أنت", needName: "اكتب اسمك.", needEmail: "اكتب إيميل صحيح عشان نقدر نرد عليك.", slowDown: "انتظر لحظة قبل ما ترسل رسائل أكثر.",
     unavailable: "تعذّر الإرسال، حاول مرة ثانية.", badFile: "ما قدرنا نرسل الملف. جرّب ترفعه مرة ثانية.", wait: "انتظر لين يخلص رفع الملفات.", empty: "اكتب رسالة.", later: "ما نحتاج تبقى هنا: لو طلعت من الموقع، ارجع لنفس الجهاز وافتح المحادثة تشوف ردّنا.",
   },
   en: {
     button: "Talk to us", title: "Talk to us", sub: "The Inflora team replies here as soon as we can", hello: "Hi 👋 How can we help? Write your question and we'll reply right here.",
     name: "Your name", email: "Your email (so we can reply)", placeholder: "Write a message...", send: "Send", closed: "This chat was closed. Write to us if you have another question.",
-    team: "Inflora team", you: "You", needName: "Please enter your name.", needEmail: "Please enter a valid email so we can reply.", slowDown: "Please wait a moment before sending more.",
+    team: "Inflora team", bot: "Inflora assistant 🤖", faq: "Common questions", talk: "Didn't find your answer? Write to us below 👇", waMore: "or WhatsApp us:", you: "You", needName: "Please enter your name.", needEmail: "Please enter a valid email so we can reply.", slowDown: "Please wait a moment before sending more.",
     unavailable: "Couldn't send. Please try again.", badFile: "Couldn't send the file. Try uploading it again.", wait: "Wait for the files to finish uploading.", empty: "Write a message.", later: "No need to wait here: come back on this device and open the chat to see our reply.",
   },
 };
@@ -26,6 +27,9 @@ export default function ChatWidget({ lang, whatsapp }: { lang: string; whatsapp?
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<ChatState | null>(null);
   const [pendingMsg, setPendingMsg] = useState<{ body: string; files: Attached[] } | null>(null);
+  const [asked, setAsked] = useState<string[]>([]);
+  const showFaq = true;
+  const L = lang === "ar" ? "ar" : "en";
   const att = useAttachments(chatUploadUrl, lang === "ar");
   const [isPending, startTransition] = useTransition();
   const listRef = useRef<HTMLDivElement>(null);
@@ -40,7 +44,7 @@ export default function ChatWidget({ lang, whatsapp }: { lang: string; whatsapp?
     const id = setInterval(() => { if (document.visibilityState === "visible") refresh(open); }, open ? 4000 : 30000);
     return () => clearInterval(id);
   }, [open, hidden, refresh]);
-  useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight }); }, [state?.messages.length, pendingMsg, open]);
+  useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight }); }, [state?.messages.length, pendingMsg, open, asked.length]);
 
   if (hidden) return null;
   const submit = (fd: FormData) => {
@@ -78,8 +82,27 @@ export default function ChatWidget({ lang, whatsapp }: { lang: string; whatsapp?
           </div>
           <div ref={listRef} className="flex-1 space-y-2 overflow-y-auto bg-cream/40 p-3 text-sm" data-testid="chat-messages">
             <Bubble mine={false} who={T.team}>{T.hello}</Bubble>
+            {showFaq && (
+              <div className="space-y-1.5 py-1" data-testid="chat-faq">
+                <div className="text-center text-[11px] font-medium text-ink/50">{T.faq}</div>
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  {FAQS.map((f) => (
+                    <button key={f.id} type="button" onClick={() => setAsked((a) => [...a, f.id])} className="rounded-full border border-ink/15 bg-white px-3 py-1.5 text-start text-xs hover:border-ink" data-faq={f.id}>{f.q[L]}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {asked.map((id, i) => {
+              const f = FAQS.find((x) => x.id === id)!;
+              return (
+                <div key={i} className="space-y-2">
+                  <Bubble mine who={T.you}>{f.q[L]}</Bubble>
+                  <Bubble mine={false} who={T.bot}><Linked text={f.a[L]} />{"\n\n"}{T.talk}{whatsapp ? <>{" "}{T.waMore} <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="font-medium text-[#128C7E] underline">WhatsApp</a></> : null}</Bubble>
+                </div>
+              );
+            })}
             {state?.messages.map((m) => (
-              <Bubble key={m.id} mine={m.sender === "visitor"} who={m.sender === "visitor" ? T.you : T.team} time={time(m.created_at)} files={m.files}>{m.body}</Bubble>
+              <Bubble key={m.id} mine={m.sender === "visitor"} who={m.sender === "visitor" ? T.you : m.sender === "bot" ? T.bot : T.team} time={time(m.created_at)} files={m.files}><Linked text={m.body} /></Bubble>
             ))}
             {pendingMsg && <Bubble mine who={T.you} faded files={pendingMsg.files}>{pendingMsg.body}</Bubble>}
             {state?.status === "closed" && <p className="py-1 text-center text-xs text-ink/50">{T.closed}</p>}
@@ -95,6 +118,7 @@ export default function ChatWidget({ lang, whatsapp }: { lang: string; whatsapp?
             {err && <p className="text-xs text-red-700" data-testid="chat-error">{err}</p>}
             <PendingFiles a={att} ar={lang === "ar"} />
             <input type="hidden" name="files" value={att.json} />
+            <input type="hidden" name="lang" value={L} />
             <div className="flex items-end gap-1.5">
               <AttachButton onPick={att.add} ar={lang === "ar"} />
               <textarea name="body" rows={1} maxLength={2000} className="input max-h-32 min-h-[2.75rem] flex-1 resize-none" placeholder={T.placeholder} data-testid="chat-input"
@@ -111,6 +135,12 @@ export default function ChatWidget({ lang, whatsapp }: { lang: string; whatsapp?
       </button>
     </div>
   );
+}
+
+/** Message text with web links (and getinflora.com/… paths) clickable. */
+function Linked({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s]+|getinflora\.com\/[^\s،,)]*)/g);
+  return <>{parts.map((p, i) => (i % 2 ? <a key={i} href={p.startsWith("http") ? p : `https://${p}`} target="_blank" rel="noreferrer" className="underline" dir="ltr">{p.includes("wa.me") ? "WhatsApp" : p.replace(/^https?:\/\//, "")}</a> : p))}</>;
 }
 
 function Bubble({ mine, who, time, faded, files, children }: { mine: boolean; who: string; time?: string; faded?: boolean; files?: Attached[]; children: React.ReactNode }) {

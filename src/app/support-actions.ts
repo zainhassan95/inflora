@@ -1,4 +1,6 @@
 "use server";
+import { matchFaq, norm } from "@/lib/faq";
+import { getSettings } from "@/lib/settings";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getAdminClient } from "@/lib/supabase/admin";
@@ -43,6 +45,7 @@ export async function sendChat(formData: FormData): Promise<ChatState> {
   const fail = async (error: string) => ({ ...(await loadChat(true)), error });
   if (!db) return fail("unavailable");
   const body = String(formData.get("body") ?? "").trim().slice(0, 2000);
+  const lang = formData.get("lang") === "en" ? "en" : "ar";
   const { v, folder } = await visitorFolder(false);
   const files = folder ? cleanFiles(formData.get("files"), folder) : [];
   if (files === null) return fail("badFile");
@@ -68,6 +71,7 @@ export async function sendChat(formData: FormData): Promise<ChatState> {
     t = data as ChatThread;
     await db.from("support_messages").insert({ thread_id: t.id, sender: "visitor", body, files });
     await notifyAdmins(t.id, t.name, preview);
+    await botReply(t.id, body, lang);
   } else {
     // A simple brake against flooding: at most 10 messages a minute.
     const { count } = await db.from("support_messages").select("id", { count: "exact", head: true })
@@ -78,8 +82,47 @@ export async function sendChat(formData: FormData): Promise<ChatState> {
     await db.from("support_threads").update({ status: "open", last_message_at: now, last_sender: "visitor", visitor_seen_at: now }).eq("id", t.id);
     const quiet = !last || last.sender === "admin" || t.status === "closed" || Date.now() - new Date(last.created_at).getTime() > 30 * 60_000;
     if (quiet) await notifyAdmins(t.id, t.name, preview);
+    await botReply(t.id, body, lang);
   }
   return loadChat(true);
+}
+
+/* ---------- Automatic answers ---------- */
+const STUCK = ["ما انحلت", "ماانحلت", "ما زال", "مازال", "نفس المشكل", "ما نفع", "مانفع", "لسه نفس", "للحين نفس", "still", "not working", "didn't work", "doesnt work"];
+const BOT = {
+  ar: {
+    more: (wa: string) => `\n\nإذا ما انحلت مشكلتك، اكتب لنا التفاصيل هنا${wa ? ` أو تواصل معنا واتساب: ${wa}` : ""} 🤍`,
+    hello: "أهلاً وسهلاً 👋 اختر سؤالك من «الأسئلة الشائعة» فوق، أو اكتب استفسارك وراح نساعدك.",
+    stuck: (wa: string) => `آسفين إن المشكلة ما انحلت 🙏 فريقنا راح يشوف رسالتك ويرد عليك هنا بأقرب وقت.${wa ? `\nولو تبي رد أسرع، تواصل معنا مباشرة على الواتساب: ${wa}` : ""}`,
+  },
+  en: {
+    more: (wa: string) => `\n\nIf that didn't solve it, write the details here${wa ? ` or WhatsApp us: ${wa}` : ""} 🤍`,
+    hello: "Welcome 👋 Pick a question from “Common questions” above, or write yours and we'll help.",
+    stuck: (wa: string) => `Sorry that didn't solve it 🙏 Our team will see your message and reply here soon.${wa ? `\nFor a faster answer, WhatsApp us: ${wa}` : ""}`,
+  },
+};
+
+/** Answers common questions straight away; when it can't help (or the person is still stuck) it points to WhatsApp. */
+async function botReply(threadId: string, body: string, lang: "ar" | "en") {
+  const db = getAdminClient();
+  if (!db || !body) return;
+  const { data: recent } = await db.from("support_messages").select("sender, body, created_at").eq("thread_id", threadId).in("sender", ["bot", "admin"]).order("created_at", { ascending: false }).limit(6);
+  const ago = (iso: string) => Date.now() - new Date(iso).getTime();
+  // The team is already talking with this person: stay quiet
+  if (recent?.some((r) => r.sender === "admin" && ago(r.created_at) < 3 * 3600_000)) return;
+  const bots = (recent ?? []).filter((r) => r.sender === "bot" && ago(r.created_at) < 30 * 60_000);
+  const digits = (await getSettings()).contact_whatsapp?.replace(/[^0-9]/g, "") ?? "";
+  const wa = digits ? `https://wa.me/${digits}` : "";
+  const B = BOT[lang];
+  const said = (s: string) => bots.some((b) => b.body.startsWith(s.slice(0, 40)));
+  const stuck = () => (said(B.stuck(wa)) ? null : B.stuck(wa));
+  let reply: string | null;
+  const m = matchFaq(body);
+  if (STUCK.some((w) => norm(body).includes(norm(w)))) reply = stuck();
+  else if (m === "greeting") reply = said(B.hello) ? null : B.hello;
+  else if (m) reply = said(m.a[lang]) ? stuck() : m.a[lang] + B.more(wa);   // asked the same again: still stuck
+  else reply = stuck();                                                      // no answer for this one
+  if (reply) await db.from("support_messages").insert({ thread_id: threadId, sender: "bot", body: reply.slice(0, 2000) });
 }
 
 /* ---------- Admin side ---------- */

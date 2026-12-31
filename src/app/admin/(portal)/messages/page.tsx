@@ -85,9 +85,9 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
               </div>
               <div className="flex-1 space-y-2 overflow-y-auto bg-cream/40 p-4 text-sm" data-testid="admin-messages">
                 {messages.map((m) => (
-                  <div key={m.id} className={`flex ${m.sender === "admin" ? "justify-start" : "justify-end"}`}>
-                    <div className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 ${m.sender === "admin" ? "bg-ink text-cream" : "bg-white shadow-sm"}`}>
-                      <div className={`mb-0.5 text-[10px] ${m.sender === "admin" ? "text-sand/70" : "text-ink/45"}`}>{m.sender === "admin" ? (ar ? "فريق إنفلورا" : "Inflora team") : current.name} · {when(m.created_at)}</div>
+                  <div key={m.id} className={`flex ${m.sender !== "visitor" ? "justify-start" : "justify-end"}`}>
+                    <div className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 ${m.sender === "admin" ? "bg-ink text-cream" : m.sender === "bot" ? "border border-dashed border-ink/20 bg-stone/60 text-ink/80" : "bg-white shadow-sm"}`}>
+                      <div className={`mb-0.5 text-[10px] ${m.sender === "admin" ? "text-sand/70" : "text-ink/45"}`}>{m.sender === "admin" ? (ar ? "فريق إنفلورا" : "Inflora team") : m.sender === "bot" ? (ar ? "🤖 رد آلي" : "🤖 Auto reply") : current.name} · {when(m.created_at)}</div>
                       {m.body}
                       <MessageFiles files={m.files ?? []} mine={m.sender === "admin"} />
                     </div>

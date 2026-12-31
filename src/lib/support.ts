@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const CHAT_COOKIE = "inflora_chat";
 export type ChatFile = { path: string; name: string; type: string; size: number; url?: string };
-export type ChatMessage = { id: string; sender: "visitor" | "admin"; body: string; created_at: string; files: ChatFile[] };
+export type ChatMessage = { id: string; sender: "visitor" | "admin" | "bot"; body: string; created_at: string; files: ChatFile[] };
 
 /* ---------- Files: private bucket "chat", 10 MB each, up to 5 per message ---------- */
 export const CHAT_BUCKET = "chat";
