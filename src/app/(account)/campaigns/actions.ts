@@ -1,4 +1,5 @@
 "use server";
+import { sendInviteEmails } from "@/lib/invite-email";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { sendCampaignReviewEmail } from "@/lib/emails";
 import { getSettings } from "@/lib/settings";
@@ -92,7 +93,10 @@ export async function inviteMore(id: string, influencerIds: string[]) {
   const active = (existing ?? []).filter((r) => r.status === "pending" || r.status === "accepted").length;
   const room = camp?.package_size ? Math.max(0, camp.package_size - active) : Infinity;
   const rows = influencerIds.filter((x) => !have.has(x)).slice(0, room).map((influencer_id) => ({ campaign_id: id, influencer_id }));
-  if (rows.length) await supabase.from("campaign_invites").insert(rows);
+  if (rows.length) {
+    const { error } = await supabase.from("campaign_invites").insert(rows);
+    if (!error) after(() => sendInviteEmails(id, rows.map((r) => r.influencer_id)).then(() => undefined));
+  }
   revalidatePath(`/campaigns/${id}`);
 }
 

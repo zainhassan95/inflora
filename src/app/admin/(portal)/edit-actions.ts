@@ -1,4 +1,5 @@
 "use server";
+import { sendInviteEmails } from "@/lib/invite-email";
 import { cleanHandle } from "@/lib/handle";
 import { tidyArea, tidyNationality } from "@/lib/tidy";
 import { revalidatePath, revalidateTag } from "next/cache";
@@ -264,6 +265,7 @@ export async function addInvites(campaignId: string, formData: FormData) {
   if (!ids.length) done(path, "Choose at least one influencer.");
   const { error } = await supabase.from("campaign_invites").insert(ids.map((influencer_id) => ({ campaign_id: campaignId, influencer_id })));
   if (error) done(path, error.message);
+  after(() => sendInviteEmails(campaignId, ids).then(() => undefined));
   await log(supabase, user.id, "add_invites", "campaign", campaignId, { count: ids.length });
   revalidatePath(path);
   done(path);
@@ -329,6 +331,7 @@ export async function approveCampaign(id: string) {
     }
   }
   await getAdminClient()?.from("notifications").insert({ user_id: c.owner_id, type: "campaign_approved", data: { campaign_id: id, campaign: c.title, count: String(ids.length) } });
+  after(() => sendInviteEmails(id, ids).then(() => undefined));
   revalidatePath("/admin", "layout");
   revalidatePath(`/campaigns/${id}`);
   revalidatePath("/dashboard");
