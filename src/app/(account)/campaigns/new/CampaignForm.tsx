@@ -1,4 +1,5 @@
 "use client";
+import { COUNTRY_LIST } from "@/lib/tidy";
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getBrowserClient } from "@/lib/supabase/client";
@@ -53,6 +54,7 @@ export default function CampaignForm({
   const [interests, setInterests] = useState<string[]>([]);
   const [chosenPlatforms, setChosenPlatforms] = useState<string[]>([]);
   const [gender, setGender] = useState("");
+  const [country, setCountry] = useState("");
   const [minFollowers, setMinFollowers] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [pkg, setPkg] = useState(initialPackage);
@@ -73,9 +75,9 @@ export default function CampaignForm({
         const followers = socials.reduce((sum, s) => sum + (s.followers || 0), 0);
         return { b, overlap, followers, socials };
       })
-      .filter((x) => x.overlap > 0 && (!gender || x.b.gender === gender) && x.followers >= min && (!chosenPlatforms.length || x.socials.length > 0))
+      .filter((x) => x.overlap > 0 && (!gender || x.b.gender === gender) && (!country || (x.b.country || "Kuwait") === country) && x.followers >= min && (!chosenPlatforms.length || x.socials.length > 0))
       .sort((a, z) => z.overlap - a.overlap || z.followers - a.followers);
-  }, [bloggers, interests, chosenPlatforms, gender, minFollowers]);
+  }, [bloggers, interests, chosenPlatforms, gender, country, minFollowers]);
 
   const byId = useMemo(() => Object.fromEntries(bloggers.map((b) => [b.user_id, b])), [bloggers]);
   const toggle = (id: string) => {
@@ -261,7 +263,11 @@ export default function CampaignForm({
           <label className="label">{t.sec_niche}</label>
           <Chips name="niches" options={niches} value={interests} onChange={setInterests} />
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <select className="input" value={country} onChange={(e) => setCountry(e.target.value)} aria-label={t.country} data-testid="filter-country">
+            <option value="">{t.allCountries}</option>
+            {COUNTRY_LIST.filter(([en]) => bloggers.some((b) => (b.country || "Kuwait") === en)).map(([en, ar]) => <option key={en} value={en}>{lang === "ar" ? ar : en}</option>)}
+          </select>
           <select className="input" value={gender} onChange={(e) => setGender(e.target.value)} aria-label={t.gender}>
             <option value="">{t.gender}</option><option value="female">{t.female}</option><option value="male">{t.male}</option>
           </select>

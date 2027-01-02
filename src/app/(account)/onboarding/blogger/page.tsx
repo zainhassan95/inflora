@@ -1,3 +1,4 @@
+import CountrySelect from "@/components/CountrySelect";
 import NationalitySelect from "@/components/NationalitySelect";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
@@ -48,7 +49,7 @@ export default async function BloggerOnboarding({ searchParams }: { searchParams
             </select>
           </div>
           <div><label className="label">{t("nationality")}</label><NationalitySelect lang={lang} value={b?.nationality} /></div>
-          <div><label className="label">{t("country")}</label><input className="input" name="country" defaultValue={b?.country ?? "Kuwait"} /></div>
+          <div><label className="label">{t("country")}</label><CountrySelect lang={lang} value={b?.country} /></div>
           <div><label className="label">{t("area")}</label><input className="input" name="area" defaultValue={b?.area ?? ""} /></div>
         </div>
         <div><label className="label">{t("bio")}</label><textarea className="input" name="bio" rows={3} defaultValue={b?.bio ?? ""} /></div>

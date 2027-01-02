@@ -1,4 +1,5 @@
 "use client";
+import { COUNTRY_LIST } from "@/lib/tidy";
 import { NATIONALITY_LIST } from "@/lib/tidy";
 import { useActionState, useState } from "react";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import { EmailInput } from "./EmailInput";
 import TermsCheckbox from "@/components/TermsCheckbox";
 
 type T = Record<string, string>;
-const COUNTRIES: [string, string][] = [["Kuwait", "الكويت"], ["Saudi Arabia", "السعودية"], ["UAE", "الإمارات"], ["Qatar", "قطر"], ["Bahrain", "البحرين"], ["Oman", "عُمان"]];
+const COUNTRIES = COUNTRY_LIST.filter(([en]) => en !== "Other");
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <div><label className="label">{label}</label>{children}</div>;
@@ -73,6 +74,12 @@ export function SignupForm({ t, role: initialRole, niches }: { t: T; role: strin
       {role === "business" ? (
         <>
           <Field label={t.companyName}><input className="input" name="company_name" required /></Field>
+          <Field label={t.country}>
+            <select className="input" name="country" defaultValue="Kuwait" data-testid="owner-country">
+              {COUNTRIES.map(([en, ar]) => <option key={en} value={en}>{t.lang === "ar" ? ar : en}</option>)}
+              <option value="Other">{t.otherCountry}</option>
+            </select>
+          </Field>
           {handleInput("instagram", t.instagramAccount)}
         </>
       ) : (

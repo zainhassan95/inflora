@@ -1,4 +1,5 @@
 "use server";
+import { tidyCountry } from "@/lib/tidy";
 import { sendInviteEmails } from "@/lib/invite-email";
 import { cleanHandle } from "@/lib/handle";
 import { tidyArea, tidyNationality } from "@/lib/tidy";
@@ -178,6 +179,7 @@ export async function saveBrand(ownerId: string, brandId: string | null, formDat
     phone: orNull(formData, "phone"),
     address: orNull(formData, "address"),
     branches: orNull(formData, "branches"),
+    country: tidyCountry(orNull(formData, "country")),
   };
   if (logo) row.logo_url = logo;
   const r = brandId ? await supabase.from("brands").update(row).eq("id", brandId) : await supabase.from("brands").insert(row);

@@ -1,4 +1,4 @@
-import { nationalityLabel, tidyArea } from "@/lib/tidy";
+import { countryLabel, nationalityLabel, tidyArea } from "@/lib/tidy";
 import { t, type Lang } from "@/lib/i18n";
 
 export type BloggerFull = {
@@ -61,7 +61,7 @@ export function BloggerDetail({ b, lang }: { b: BloggerFull; lang: Lang }) {
         <div>
           <h2 className="font-serif text-2xl">{b.display_name}</h2>
           <p className="text-sm text-black/60">
-            {[tidyArea(b.area), b.country].filter(Boolean).join("، ")}
+            {[tidyArea(b.area), countryLabel(b.country, lang)].filter(Boolean).join("، ")}
             {a != null && ` · ${t(lang, "age")} ${a}`}
             {b.gender && ` · ${t(lang, b.gender)}`}
             {b.nationality && ` · ${nationalityLabel(b.nationality, lang)}`}

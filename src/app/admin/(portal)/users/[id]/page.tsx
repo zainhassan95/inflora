@@ -1,3 +1,4 @@
+import CountrySelect from "@/components/CountrySelect";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import NationalitySelect from "@/components/NationalitySelect";
 import { getAdminClient } from "@/lib/supabase/admin";
@@ -86,7 +87,7 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
               <select name="gender" defaultValue={b?.gender ?? ""} className="input"><option value="">—</option><option value="female">{t("female")}</option><option value="male">{t("male")}</option></select>
             </F>
             <F label={t("nationality")}><NationalitySelect lang={lang} value={b?.nationality} /></F>
-            <F label={t("country")}><input name="country" defaultValue={b?.country ?? ""} className="input" /></F>
+            <F label={t("country")}><CountrySelect lang={lang} value={b?.country} /></F>
             <F label={t("area")}><input name="area" defaultValue={b?.area ?? ""} className="input" /></F>
             <F label={t("bio")} wide><textarea name="bio" defaultValue={b?.bio ?? ""} rows={3} className="input" /></F>
             <F label={t("avgViews")}><input name="avg_views" type="number" min={0} defaultValue={b?.avg_views ?? ""} className="input" dir="ltr" /></F>
@@ -136,6 +137,7 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
                 <F label={t("instagramAccount")}><input name="instagram" defaultValue={br?.instagram ?? ""} className="input" dir="ltr" /></F>
                 <F label={t("adm_website")}><input name="website" defaultValue={br?.website ?? ""} className="input" dir="ltr" /></F>
                 <F label={t("phone")}><input name="phone" defaultValue={br?.phone ?? ""} className="input" dir="ltr" />{br?.phone !== p.phone && <WhatsAppButton phone={br?.phone} ar={lang === "ar"} />}</F>
+                <F label={t("country")}><CountrySelect lang={lang} value={br?.country} /></F>
                 <F label={t("locationAddress")}><input name="address" defaultValue={br?.address ?? ""} className="input" /></F>
                 <F label={t("adm_branches")}><input name="branches" defaultValue={br?.branches ?? ""} className="input" /></F>
                 <F label={t("adm_logo")}><input type="file" name="logo" accept="image/*" className="block w-full min-w-0 max-w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-stone file:px-4 file:py-2 file:text-sm file:font-medium" /></F>

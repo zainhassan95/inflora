@@ -100,6 +100,7 @@ const dict = {
   male: { ar: "ذكر", en: "Male" },
   nationality: { ar: "الجنسية", en: "Nationality" },
   country: { ar: "الدولة", en: "Country" },
+  allCountries: { ar: "كل الدول", en: "All countries" },
   area: { ar: "المنطقة", en: "Area" },
   handle: { ar: "اسم الحساب", en: "Handle" },
   followers: { ar: "المتابعون", en: "Followers" },

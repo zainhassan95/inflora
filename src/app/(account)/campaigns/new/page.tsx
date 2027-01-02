@@ -26,7 +26,7 @@ export default async function NewCampaign({ searchParams }: { searchParams: Prom
     supabase.from("blogger_profiles").select(BLOGGER_SELECT).neq("user_id", user.id).limit(500),
   ]);
   const keys = [
-    "step_basics", "step_brief", "step_files", "step_when", "step_reward", "step_pick", "brandLabel", "campaignTitle", "campaignTitlePh", "platforms",
+    "step_basics", "country", "allCountries", "step_brief", "step_files", "step_when", "step_reward", "step_pick", "brandLabel", "campaignTitle", "campaignTitlePh", "platforms",
     "contentTypes", "deliverables", "deliverablesPh", "brief", "briefPh", "dos", "dosPh", "donts", "dontsPh", "hashtags", "hashtagsPh", "filesHint",
     "addFiles", "removeFile", "locationType", "lt_onsite", "lt_delivery", "lt_remote", "eventDate", "eventTime", "locationName", "locationNamePh",
     "locationAddress", "mapLink", "rewardType", "rw_voucher", "rw_gift_card", "rw_product", "rw_experience", "rw_service", "rw_other", "rewardHint", "needReward", "needRewardDetails", "rewardDetails", "rewardDetailsPh", "feeKwd",

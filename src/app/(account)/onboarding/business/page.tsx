@@ -1,3 +1,5 @@
+import CountrySelect from "@/components/CountrySelect";
+import { countryLabel } from "@/lib/tidy";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireMe } from "@/lib/auth";
@@ -6,12 +8,12 @@ import { Avatar } from "@/components/BloggerCard";
 import SubmitButton from "@/components/SubmitButton";
 import { deleteBrand, saveBrand, submitBusiness } from "./actions";
 
-type Brand = { id: string; name: string; logo_url: string | null; business_type: string | null; instagram: string | null; website: string | null; phone: string | null; address: string | null; branches: string | null };
+type Brand = { id: string; name: string; logo_url: string | null; business_type: string | null; instagram: string | null; website: string | null; phone: string | null; address: string | null; branches: string | null; country: string | null };
 
 export default async function BusinessOnboarding({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; brand?: string }> }) {
   const { supabase, user, profile } = await requireMe();
   if (profile.role !== "business") redirect("/dashboard");
-  const { t } = await getT();
+  const { t, lang } = await getT();
   const sp = await searchParams;
   const { data } = await supabase.from("brands").select("*").eq("owner_id", user.id).order("created_at");
   const brands = (data ?? []) as Brand[];
@@ -33,7 +35,7 @@ export default async function BusinessOnboarding({ searchParams }: { searchParam
               <Avatar url={b.logo_url} name={b.name} size={44} />
               <div className="flex-1">
                 <div className="font-medium">{b.name}</div>
-                <div className="text-xs text-black/60">{[b.business_type, b.instagram && `@${b.instagram}`].filter(Boolean).join(" · ")}</div>
+                <div className="text-xs text-black/60">{[b.business_type, countryLabel(b.country, lang), b.instagram && `@${b.instagram}`].filter(Boolean).join(" · ")}</div>
               </div>
               <Link className="btn-ghost" href={`/onboarding/business?brand=${b.id}`}>{t("editBrand")}</Link>
               <form action={deleteBrand}><input type="hidden" name="id" value={b.id} /><SubmitButton className="btn-ghost text-red-700" aria-label="Delete">✕</SubmitButton></form>
@@ -53,6 +55,7 @@ export default async function BusinessOnboarding({ searchParams }: { searchParam
           <div><label className="label">{t("instagram")}</label><input className="input" dir="ltr" name="instagram" placeholder="@" defaultValue={editing?.instagram ?? ""} /></div>
           <div><label className="label">{t("website")}</label><input className="input" dir="ltr" type="url" name="website" placeholder="https://" defaultValue={editing?.website ?? ""} /></div>
           <div><label className="label">{t("phone")}</label><input className="input" dir="ltr" name="phone" defaultValue={editing?.phone ?? profile.phone ?? ""} /></div>
+          <div><label className="label">{t("country")}</label><CountrySelect lang={lang} value={editing?.country} /></div>
           <div><label className="label">{t("address")}</label><input className="input" name="address" defaultValue={editing?.address ?? ""} /></div>
           <div><label className="label">{t("branches")}</label><input className="input" name="branches" defaultValue={editing?.branches ?? ""} /></div>
         </div>

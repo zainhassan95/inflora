@@ -73,3 +73,12 @@ export function tidyArea(raw: string | null | undefined): string | null {
 }
 /** For grouping: two spellings of one area give the same key. */
 export const areaKey = (raw: string | null | undefined) => simplify(tidyArea(raw) ?? "");
+
+/** Countries offered for influencers and owners (key stored in English). */
+export const COUNTRY_LIST: [string, string][] = [["Kuwait", "الكويت"], ["Saudi Arabia", "السعودية"], ["UAE", "الإمارات"], ["Qatar", "قطر"], ["Bahrain", "البحرين"], ["Oman", "عُمان"], ["Other", "دولة أخرى"]];
+export const countryLabel = (v: string | null | undefined, lang: string) => {
+  const c = COUNTRY_LIST.find(([en]) => en === v);
+  return c ? (lang === "ar" ? c[1] : c[0]) : v ?? "";
+};
+/** A known country key, or Kuwait. */
+export const tidyCountry = (v: string | null | undefined) => (COUNTRY_LIST.some(([en]) => en === v) ? v! : v?.trim() ? "Other" : "Kuwait");

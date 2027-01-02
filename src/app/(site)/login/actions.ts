@@ -39,7 +39,7 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
   const handle = (k: string) => cleanHandle(v(k));
   const extra: Record<string, string> =
     role === "business"
-      ? { company_name: v("company_name"), instagram: handle("instagram") }
+      ? { company_name: v("company_name"), instagram: handle("instagram"), country: v("country") || "Kuwait" }
       : {
           instagram: handle("instagram"), tiktok: handle("tiktok"), snapchat: handle("snapchat"),
           age: v("age"), gender: v("gender"), nationality: tidyNationality(v("nationality")) ?? "", country: v("country"), area: tidyArea(v("area")) ?? "",
